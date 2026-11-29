@@ -9,7 +9,9 @@ export const SITE = {
 	greeting: '안녕하세요, muniv의 블로그입니다 :)',
 	// 캐릭터 그림과 첫 화면의 방 그림. public/images 폴더의 파일을 바꾸면 그림이 바뀝니다.
 	// 분류 그림은 public/images/<분류 slug>.webp 입니다.
-	avatar: '/images/mascot.webp',
+	avatar: '/images/me.webp',
+	// 머리글의 작은 얼굴 그림
+	icon: '/images/me-face.webp',
 	heroImage: '/images/room.webp',
 	github: 'https://github.com/muniv',
 	email: '',
