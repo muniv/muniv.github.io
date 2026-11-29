@@ -2,7 +2,7 @@
 import PostList from '../components/PostList.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 import TalkList from '../components/TalkList.astro';
-import { CATEGORIES, SITE, TOWN } from '../consts';
+import { CAR_ROUTES, CATEGORIES, SITE, TOWN } from '../consts';
 import Base from '../layouts/Base.astro';
 import { getCategory, getPosts, getProjects, getSeries, getTalks } from '../lib/content';
 
@@ -48,8 +48,7 @@ const houses = CATEGORIES.map((c) => ({
 							class="marker"
 							href={`/category/${h.slug}/`}
 							style={`left:${h.town[0]}%;top:${h.town[1]}%`}
-							data-door-x={h.door[0]}
-							data-door-y={h.door[1]}
+							data-node={h.slug}
 						>
 							<span class="marker-shape">
 								<span class="marker-box">
@@ -62,16 +61,30 @@ const houses = CATEGORIES.map((c) => ({
 						</a>
 					))
 				}
+				<div class="cars">
+				{
+					CAR_ROUTES.map((route) => (
+						<span class="car" data-car data-points={JSON.stringify(route.points)} data-speed={route.speed} hidden>
+							<img
+								src={`/images/car-${route.sprite}-${route.sprite === 'van' ? 'back' : 'front'}.webp`}
+								data-front={route.sprite === 'van' ? undefined : `/images/car-${route.sprite}-front.webp`}
+								data-back={route.sprite === 'taxi' ? undefined : `/images/car-${route.sprite}-back.webp`}
+								alt=""
+								width="180"
+								height="180"
+							/>
+						</span>
+					))
+				}
+				</div>
 				<a
-					class="town-object board"
+					class="board"
 					href="/guestbook/"
 					style={`left:${TOWN.board[0]}%;top:${TOWN.board[1]}%`}
-					data-door-x={TOWN.board[0] - 3}
-					data-door-y={TOWN.board[1] + 1}
+					data-node="board"
 					aria-label="마을 게시판: 방명록 남기기"
 				>
 					<span class="mini-bubble">방명록</span>
-					<img src="/images/board.webp" alt="" width="200" height="200" />
 				</a>
 				<button
 					class="town-object cat"
@@ -194,6 +207,8 @@ const houses = CATEGORIES.map((c) => ({
 </Base>
 
 <script>
+	import { WALK_EDGES, WALK_NODES } from '../lib/town';
+
 	// 게임 화면의 시계: 방문자의 현재 시각을 보여줍니다.
 	const clock = document.querySelector<HTMLElement>('[data-clock]');
 	if (clock) {
@@ -233,35 +248,117 @@ const houses = CATEGORIES.map((c) => ({
 		loader.src = `/images/town-${next}.webp`;
 	});
 
-	// 캐릭터 이동: 지도를 누르면 그곳으로 걸어가고, 말풍선을 누르면 건물 문까지 걸어가 들어갑니다.
+	// 캐릭터 이동: 인도와 광장을 따라 걷습니다. 지도를 누르면 가장 가까운 길 위의 지점으로,
+	// 말풍선이나 게시판을 누르면 그 문 앞까지 걸어가서 들어갑니다.
 	const map = document.querySelector<HTMLElement>('.game-map');
 	const player = document.querySelector<HTMLElement>('.player');
 	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	if (map && player) {
-		const start = { x: parseFloat(player.style.left), y: parseFloat(player.style.top) };
-		let position = { ...start };
-		let trip = 0;
+	type Place = { x: number; y: number; links: string[] };
+	const nodePlace = (id: string): Place => ({ x: WALK_NODES[id][0], y: WALK_NODES[id][1], links: [id] });
+	const span = (ax: number, ay: number, bx: number, by: number) => Math.hypot(bx - ax, (by - ay) * 0.43);
 
-		// (x, y)는 지도 크기에 대한 %입니다. 도착하면 resolve합니다.
-		const walkTo = (x: number, y: number) =>
-			new Promise<void>((resolve) => {
-				const id = ++trip;
-				const ratio = map.clientHeight / map.clientWidth;
-				const distance = Math.hypot(x - position.x, (y - position.y) * ratio);
-				const duration = Math.max(250, Math.min(2600, distance * 55));
-				player.style.scale = x > position.x ? '-1 1' : '1 1';
+	// 길 위에서 (x, y)에 가장 가까운 지점을 찾습니다.
+	const snap = (x: number, y: number): Place => {
+		let best: Place = nodePlace('plaza');
+		let bestDistance = Infinity;
+		for (const [u, v] of WALK_EDGES) {
+			const [ux, uy] = WALK_NODES[u];
+			const [vx, vy] = WALK_NODES[v];
+			const dx = vx - ux;
+			const dy = (vy - uy) * 0.43;
+			const t = Math.max(0, Math.min(1, ((x - ux) * dx + (y - uy) * 0.43 * dy) / (dx * dx + dy * dy)));
+			const px = ux + (vx - ux) * t;
+			const py = uy + (vy - uy) * t;
+			const distance = span(x, y, px, py);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				best = { x: px, y: py, links: t === 0 ? [u] : t === 1 ? [v] : [u, v] };
+			}
+		}
+		return best;
+	};
+
+	// 가장 짧은 길을 찾아, 지나갈 지점들을 차례로 돌려줍니다.
+	const findPath = (from: Place, to: Place): Place[] => {
+		const sameEdge = from.links.length === 2 && to.links.length === 2 && from.links.every((id) => to.links.includes(id));
+		if (sameEdge) return [to];
+		const cost: Record<string, number> = {};
+		const previous: Record<string, string | null> = {};
+		const open = new Set(Object.keys(WALK_NODES));
+		for (const id of from.links) {
+			cost[id] = span(from.x, from.y, ...WALK_NODES[id]);
+			previous[id] = null;
+		}
+		while (open.size) {
+			let current: string | null = null;
+			for (const id of open) if (cost[id] !== undefined && (current === null || cost[id] < cost[current])) current = id;
+			if (current === null) break;
+			open.delete(current);
+			for (const [u, v] of WALK_EDGES) {
+				const next = u === current ? v : v === current ? u : null;
+				if (!next || !open.has(next)) continue;
+				const total = cost[current] + span(...WALK_NODES[current], ...WALK_NODES[next]);
+				if (cost[next] === undefined || total < cost[next]) {
+					cost[next] = total;
+					previous[next] = current;
+				}
+			}
+		}
+		let end: string | null = null;
+		let endCost = Infinity;
+		for (const id of to.links) {
+			const total = (cost[id] ?? Infinity) + span(...WALK_NODES[id], to.x, to.y);
+			if (total < endCost) {
+				endCost = total;
+				end = id;
+			}
+		}
+		const path: Place[] = [to];
+		for (let id = end; id; id = previous[id] ?? null) path.unshift(nodePlace(id));
+		return path;
+	};
+
+	if (map && player) {
+		const start = nodePlace('plaza');
+		let here = start;
+		let trip = 0;
+		let moving = false;
+
+		const step = (place: Place, id: number) =>
+			new Promise<boolean>((resolve) => {
+				const duration = Math.max(120, span(here.x, here.y, place.x, place.y) * 60);
+				if (Math.abs(place.x - here.x) > 0.3) player.style.scale = place.x > here.x ? '-1 1' : '1 1';
 				player.style.transition = `left ${duration}ms linear, top ${duration}ms linear`;
-				player.classList.add('walking');
-				player.style.left = `${x}%`;
-				player.style.top = `${y}%`;
-				position = { x, y };
+				player.style.left = `${place.x}%`;
+				player.style.top = `${place.y}%`;
 				setTimeout(() => {
-					if (id !== trip) return;
-					player.classList.remove('walking');
-					resolve();
+					if (id !== trip) return resolve(false);
+					here = place;
+					resolve(true);
 				}, duration);
 			});
+
+		// 목적지까지 길을 따라 걷습니다. 걷는 도중 다른 곳을 누르면 그 자리에서 방향을 바꿉니다.
+		const travel = async (to: Place) => {
+			const id = ++trip;
+			if (moving) {
+				const style = getComputedStyle(player);
+				here = snap((parseFloat(style.left) / map.clientWidth) * 100, (parseFloat(style.top) / map.clientHeight) * 100);
+				player.style.transition = 'none';
+				player.style.left = `${here.x}%`;
+				player.style.top = `${here.y}%`;
+				void player.offsetWidth;
+			}
+			moving = true;
+			player.classList.add('walking');
+			for (const place of findPath(here, to)) {
+				if (!(await step(place, id))) return false;
+			}
+			moving = false;
+			player.classList.remove('walking');
+			return true;
+		};
 
 		const CAT_LINES = ['야옹~', '골골골…', '냐아', '더 쓰다듬어 줘', '(꾹꾹이 중)', '냥!'];
 		let petTimer = 0;
@@ -294,39 +391,76 @@ const houses = CATEGORIES.map((c) => ({
 			}, 2200);
 		};
 
-		map.addEventListener('click', (event) => {
-			const cat = (event.target as HTMLElement).closest<HTMLElement>('[data-cat]');
+		map.addEventListener('click', async (event) => {
+			const target = event.target as HTMLElement;
+			const cat = target.closest<HTMLElement>('[data-cat]');
 			if (cat) {
-				// 고양이 옆으로 걸어가서 쓰다듬습니다.
-				walkTo(parseFloat(cat.style.left) + 4.4, parseFloat(cat.style.top) + 1).then(() => {
+				if (await travel(nodePlace('cat'))) {
 					player.style.scale = '1 1'; // 고양이 쪽을 봅니다.
 					petCat(cat);
-				});
+				}
 				return;
 			}
-			const marker = (event.target as HTMLElement).closest<HTMLAnchorElement>('.marker, .board');
-			if (marker) {
+			const link = target.closest<HTMLAnchorElement>('.marker, .board');
+			if (link) {
 				// 새 탭으로 열기 등은 브라우저 기본 동작에 맡깁니다.
 				if (reduceMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 				event.preventDefault();
-				walkTo(Number(marker.dataset.doorX), Number(marker.dataset.doorY)).then(() => {
+				if (await travel(nodePlace(link.dataset.node ?? 'plaza'))) {
 					player.classList.add('entering');
-					setTimeout(() => (location.href = marker.href), 280);
-				});
+					setTimeout(() => (location.href = link.href), 280);
+				}
 				return;
 			}
 			const rect = map.getBoundingClientRect();
-			walkTo(((event.clientX - rect.left) / rect.width) * 100, ((event.clientY - rect.top) / rect.height) * 100);
+			travel(snap(((event.clientX - rect.left) / rect.width) * 100, ((event.clientY - rect.top) / rect.height) * 100));
 		});
 
 		// 뒤로 가기로 돌아왔을 때 캐릭터를 처음 자리로 되돌립니다.
 		window.addEventListener('pageshow', () => {
 			trip++;
+			moving = false;
+			here = start;
 			player.style.transition = 'none';
 			player.classList.remove('entering', 'walking');
 			player.style.left = `${start.x}%`;
 			player.style.top = `${start.y}%`;
-			position = { ...start };
+		});
+	}
+
+	// 자동차: 정해진 길의 점들을 차례로 지나가고, 끝에 닿으면 잠시 뒤 처음부터 다시 달립니다.
+	if (!reduceMotion) {
+		const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+		document.querySelectorAll<HTMLElement>('[data-car]').forEach(async (car, index) => {
+			const points: [number, number][] = JSON.parse(car.dataset.points ?? '[]');
+			const speed = Number(car.dataset.speed); // 1초에 지도 가로의 몇 %를 가는지
+			const img = car.querySelector('img')!;
+			await sleep(800 + index * 2600);
+			for (;;) {
+				car.hidden = false;
+				for (let i = 0; i < points.length - 1; i++) {
+					const [x1, y1] = points[i];
+					const [x2, y2] = points[i + 1];
+					// 화면 아래쪽으로 가면 앞모습, 위쪽으로 가면 뒷모습. 그림은 오른쪽을 향하므로 왼쪽으로 갈 때 뒤집습니다.
+					const src = y2 > y1 ? img.dataset.front : img.dataset.back;
+					if (src) img.src = src;
+					img.style.scale = x2 < x1 ? '-1 1' : '1 1';
+					const first = i === 0;
+					const last = i === points.length - 2;
+					const duration = (Math.hypot(x2 - x1, (y2 - y1) * 0.43) / speed) * 1000;
+					await car.animate(
+						[
+							{ left: `${x1}%`, top: `${y1}%`, opacity: first ? 0 : 1 },
+							{ opacity: 1, offset: first ? 0.12 : 0 },
+							{ opacity: 1, offset: last ? 0.88 : 1 },
+							{ left: `${x2}%`, top: `${y2}%`, opacity: last ? 0 : 1 },
+						],
+						{ duration, easing: 'linear', fill: 'forwards' },
+					).finished;
+				}
+				car.hidden = true;
+				await sleep(3000 + Math.random() * 6000);
+			}
 		});
 	}
 

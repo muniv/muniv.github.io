@@ -368,6 +368,9 @@ hr {
 }
 
 .game-scroll {
+	/* 지도 안의 차, 말풍선, 캐릭터가 바깥의 버튼과 대화창 위로 올라오지 않게 층을 따로 둡니다. */
+	position: relative;
+	z-index: 0;
 	display: flex;
 	align-items: center;
 	max-height: calc(100vh - 96px);
@@ -398,6 +401,7 @@ hr {
 
 .marker {
 	position: absolute;
+	z-index: 2;
 	transform: translate(-50%, -100%);
 	text-decoration: none;
 	animation: bob 1.6s steps(2) infinite;
@@ -563,13 +567,52 @@ hr {
 	filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.22));
 }
 
+/* 게시판은 마을 그림 안에 그려져 있어서, 그 위에 투명한 누르는 영역만 올립니다. */
 .board {
-	width: 4.6%;
+	position: absolute;
+	z-index: 2;
+	width: 6%;
+	height: 15%;
+	transform: translate(-50%, -100%);
+}
+
+.board:hover,
+.board:focus-visible {
+	background: rgb(255 255 255 / 0.22);
+}
+
+.board:hover .mini-bubble,
+.board:focus-visible .mini-bubble {
+	background: #ffe27a;
 }
 
 .cat {
-	width: 3.1%;
+	width: 2%;
 	z-index: 4;
+}
+
+/* 자동차 층: 길이 보이는 곳에서만 차가 보이도록 길 모양으로 잘라, 건물과 나무 뒤로 지나가게 합니다. */
+.cars {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	-webkit-mask: url('/images/road-mask.png') center / 100% 100% no-repeat;
+	mask: url('/images/road-mask.png') center / 100% 100% no-repeat;
+}
+
+.car {
+	position: absolute;
+	width: 3.4%;
+	transform: translate(-50%, -62%);
+	pointer-events: none;
+}
+
+.car img {
+	display: block;
+	width: 100%;
+	height: auto;
+	filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.22));
 }
 
 .town-object:hover img,
@@ -598,7 +641,7 @@ hr {
 .mini-bubble {
 	position: absolute;
 	left: 50%;
-	bottom: calc(100% + 8px);
+	bottom: calc(100% + 2px);
 	transform: translateX(-50%);
 	font-size: clamp(0.6rem, 0.8vw, 0.75rem);
 	line-height: 1.4;
@@ -635,6 +678,7 @@ hr {
 /* 게임 화면 위의 버튼들 */
 .hud {
 	position: absolute;
+	z-index: 5;
 	margin: 0;
 	color: var(--hud-ink);
 }
@@ -734,6 +778,7 @@ hr {
 /* 게임의 대화창 */
 .dialog {
 	position: absolute;
+	z-index: 5;
 	left: 50%;
 	bottom: 22px;
 	width: min(620px, calc(100% - 40px));
