@@ -1,10 +1,12 @@
-// 자동차가 보이는 영역(길 모양)을 만듭니다. 프로젝트 폴더에서 실행: node make-mask.mjs <확인용 그림 경로>
+// 자동차가 보이는 영역(길 모양)을 만듭니다. 프로젝트 폴더에서 실행: node scripts/make-road-mask.mjs <확인용 그림 경로>
+// 원본 그림(design/town-board/day.png)이 있어야 합니다.
 import sharp from 'sharp';
 import fs from 'node:fs';
 const W = 1200, H = 514;
 const { data } = await sharp('design/town-board/day.png').resize(W, H, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const consts = fs.readFileSync('src/consts.ts', 'utf8');
 const routes = [...consts.matchAll(/points: (\[\[.*?\]\])/g)].map((m) => JSON.parse(m[1]).map(([x, y]) => [(x / 100) * W, (y / 100) * H]));
+const REFS = [[143, 129, 124], [130, 120, 120], [135, 121, 116], [138, 125, 119], [127, 120, 119], [112, 104, 104]];
 const R = 15; // 길 중심선에서 길 가장자리까지의 거리(픽셀)
 const distToRoutes = (x, y) => {
 	let best = Infinity;
@@ -23,7 +25,8 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 	const i = (y * W + x) * 3;
 	const r = data[i], g = data[i + 1], b = data[i + 2];
 	const max = Math.max(r, g, b), min = Math.min(r, g, b);
-	const asphalt = max - min < 30 && r > 70 && r < 170; // 그늘진 길 포함
+	// 아스팔트 색과 가까운 점만 길로 봅니다(회색 지붕이 길로 잘못 잡히지 않게).
+	const asphalt = REFS.some(([R0, G0, B0]) => Math.abs(r - R0) + Math.abs(g - G0) + Math.abs(b - B0) < 34) && max - min < 32;
 	// 차선은 중심선 근처의 밝은 점, 횡단보도는 아주 밝은 흰색만 길로 봅니다(지붕과 인도는 제외).
 	const marking = (dist < 7 && r > 190 && g > 175) || (r > 228 && g > 218 && b > 200);
 	m[y * W + x] = asphalt || marking ? 1 : 0;
@@ -42,7 +45,7 @@ const morph = (src, radius, dilate) => {
 	}
 	return out;
 };
-m = morph(morph(m, 2, true), 2, false); // 작은 구멍 메우기
+m = morph(morph(m, 3, true), 3, false); // 작은 구멍 메우기
 m = morph(morph(m, 2, false), 2, true); // 작은 점 지우기
 const up = Math.round(H * 0.036); // 차 지붕이 잘리지 않게 위쪽으로 넓힘
 const out = Buffer.alloc(W * H * 4);

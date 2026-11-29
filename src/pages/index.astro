@@ -86,17 +86,23 @@ const houses = CATEGORIES.map((c) => ({
 				>
 					<span class="mini-bubble">방명록</span>
 				</a>
-				<button
-					class="town-object cat"
-					type="button"
-					style={`left:${TOWN.cat[0]}%;top:${TOWN.cat[1]}%`}
-					data-cat
-					aria-label="고양이 쓰다듬기"
-				>
-					<span class="mini-bubble" data-cat-bubble hidden></span>
-					<img class="cat-sleep" src="/images/cat-sleep.webp" alt="" width="160" height="160" />
-					<img class="cat-happy" src="/images/cat-happy.webp" alt="" width="160" height="160" />
-				</button>
+				{
+					TOWN.cats.map((cat) => (
+						<button
+							class="town-object cat"
+							type="button"
+							style={`left:${cat.spot[0]}%;top:${cat.spot[1]}%`}
+							data-cat
+							data-node={cat.node}
+							data-lines={JSON.stringify(cat.lines)}
+							aria-label={`${cat.name} 쓰다듬기`}
+						>
+							<span class="mini-bubble" data-cat-bubble hidden />
+							<img class="cat-sleep" src={`/images/${cat.image}-sleep.webp`} alt="" width="200" height="200" />
+							<img class="cat-happy" src={`/images/${cat.image}-happy.webp`} alt="" width="200" height="200" />
+						</button>
+					))
+				}
 				<img
 					class="player"
 					src={SITE.avatar}
@@ -360,8 +366,7 @@ const houses = CATEGORIES.map((c) => ({
 			return true;
 		};
 
-		const CAT_LINES = ['야옹~', '골골골…', '냐아', '더 쓰다듬어 줘', '(꾹꾹이 중)', '냥!'];
-		let petTimer = 0;
+		const petTimers = new WeakMap<HTMLElement, number>();
 		const petCat = (cat: HTMLElement) => {
 			const bubble = cat.querySelector<HTMLElement>('[data-cat-bubble]');
 			let count = 0;
@@ -370,7 +375,8 @@ const houses = CATEGORIES.map((c) => ({
 				localStorage.setItem('cat-pets', String(count));
 			} catch {}
 			if (bubble) {
-				const line = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
+				const lines: string[] = JSON.parse(cat.dataset.lines ?? '["야옹"]');
+				const line = lines[Math.floor(Math.random() * lines.length)];
 				bubble.textContent = count > 1 ? `${line} (${count}번째)` : line;
 				bubble.hidden = false;
 			}
@@ -384,18 +390,21 @@ const houses = CATEGORIES.map((c) => ({
 				setTimeout(() => heart.remove(), 1600);
 			}
 			cat.classList.add('petted');
-			clearTimeout(petTimer);
-			petTimer = window.setTimeout(() => {
-				cat.classList.remove('petted');
-				if (bubble) bubble.hidden = true;
-			}, 2200);
+			clearTimeout(petTimers.get(cat));
+			petTimers.set(
+				cat,
+				window.setTimeout(() => {
+					cat.classList.remove('petted');
+					if (bubble) bubble.hidden = true;
+				}, 2200),
+			);
 		};
 
 		map.addEventListener('click', async (event) => {
 			const target = event.target as HTMLElement;
 			const cat = target.closest<HTMLElement>('[data-cat]');
 			if (cat) {
-				if (await travel(nodePlace('cat'))) {
+				if (await travel(nodePlace(cat.dataset.node ?? 'cat'))) {
 					player.style.scale = '1 1'; // 고양이 쪽을 봅니다.
 					petCat(cat);
 				}

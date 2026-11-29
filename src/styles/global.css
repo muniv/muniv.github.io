@@ -603,8 +603,8 @@ hr {
 
 .car {
 	position: absolute;
-	width: 3.4%;
-	transform: translate(-50%, -62%);
+	width: 3.1%;
+	transform: translate(-50%, -56%);
 	pointer-events: none;
 }
 
