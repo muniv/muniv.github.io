@@ -597,8 +597,8 @@ hr {
 	inset: 0;
 	z-index: 1;
 	pointer-events: none;
-	-webkit-mask: url('/images/road-mask.png') center / 100% 100% no-repeat;
-	mask: url('/images/road-mask.png') center / 100% 100% no-repeat;
+	-webkit-mask: url('/images/road-mask.png?v=3') center / 100% 100% no-repeat;
+	mask: url('/images/road-mask.png?v=3') center / 100% 100% no-repeat;
 }
 
 .car {

@@ -1,35 +1,34 @@
-// 자동차가 보이는 영역(길 모양)을 만듭니다. 프로젝트 폴더에서 실행: node scripts/make-road-mask.mjs <확인용 그림 경로>
+// 자동차가 보이는 영역(길 모양)을 만듭니다. 프로젝트 폴더에서 실행: node scripts/make-road-mask.mjs [확인용 그림 경로]
 // 원본 그림(design/town-board/day.png)이 있어야 합니다.
+//
+// 원리: 길 띠 안에서 아스팔트가 보이는 점에서만 차를 그립니다. 지붕이나 나무가 길을 덮은 곳은
+// 아스팔트가 아니므로 차가 그려지지 않아, 차가 그 뒤로 지나가는 것처럼 보입니다.
 import sharp from 'sharp';
 import fs from 'node:fs';
-const W = 1200, H = 514;
+const W = 2400, H = 1029;
 const { data } = await sharp('design/town-board/day.png').resize(W, H, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const consts = fs.readFileSync('src/consts.ts', 'utf8');
 const routes = [...consts.matchAll(/points: (\[\[.*?\]\])/g)].map((m) => JSON.parse(m[1]).map(([x, y]) => [(x / 100) * W, (y / 100) * H]));
 const REFS = [[143, 129, 124], [130, 120, 120], [135, 121, 116], [138, 125, 119], [127, 120, 119], [112, 104, 104]];
-const R = 15; // 길 중심선에서 길 가장자리까지의 거리(픽셀)
-const distToRoutes = (x, y) => {
-	let best = Infinity;
-	for (const pts of routes) for (let i = 0; i < pts.length - 1; i++) {
-		const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
-		const dx = bx - ax, dy = by - ay;
-		const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-		best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+const R = 31; // 길 중심선에서 길 가장자리까지의 거리(픽셀)
+const UP = 14; // 길 위쪽 가장자리 너머로 차 지붕이 보이는 높이(픽셀). 그쪽은 차보다 뒤에 있는 곳입니다.
+const band = new Uint8Array(W * H);
+for (const pts of routes) for (let i = 0; i < pts.length - 1; i++) {
+	const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+	const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+	const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - R)), x1 = Math.min(W - 1, Math.ceil(Math.max(ax, bx) + R));
+	const y0 = Math.max(0, Math.floor(Math.min(ay, by) - R)), y1 = Math.min(H - 1, Math.ceil(Math.max(ay, by) + R));
+	for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+		const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));
+		if (Math.hypot(x - ax - dx * t, y - ay - dy * t) <= R) band[y * W + x] = 1;
 	}
-	return best;
-};
-let m = new Uint8Array(W * H);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-	const dist = distToRoutes(x, y);
-	if (dist > R) continue;
-	const i = (y * W + x) * 3;
-	const r = data[i], g = data[i + 1], b = data[i + 2];
-	const max = Math.max(r, g, b), min = Math.min(r, g, b);
-	// 아스팔트 색과 가까운 점만 길로 봅니다(회색 지붕이 길로 잘못 잡히지 않게).
-	const asphalt = REFS.some(([R0, G0, B0]) => Math.abs(r - R0) + Math.abs(g - G0) + Math.abs(b - B0) < 34) && max - min < 32;
-	// 차선은 중심선 근처의 밝은 점, 횡단보도는 아주 밝은 흰색만 길로 봅니다(지붕과 인도는 제외).
-	const marking = (dist < 7 && r > 190 && g > 175) || (r > 228 && g > 218 && b > 200);
-	m[y * W + x] = asphalt || marking ? 1 : 0;
+}
+let road = new Uint8Array(W * H);
+for (let i = 0; i < W * H; i++) {
+	if (!band[i]) continue;
+	const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2];
+	const flat = Math.max(r, g, b) - Math.min(r, g, b) < 32;
+	road[i] = flat && REFS.some(([R0, G0, B0]) => Math.abs(r - R0) + Math.abs(g - G0) + Math.abs(b - B0) < 34) ? 1 : 0;
 }
 const morph = (src, radius, dilate) => {
 	const tmp = new Uint8Array(W * H), out = new Uint8Array(W * H);
@@ -45,16 +44,22 @@ const morph = (src, radius, dilate) => {
 	}
 	return out;
 };
-m = morph(morph(m, 3, true), 3, false); // 작은 구멍 메우기
-m = morph(morph(m, 2, false), 2, true); // 작은 점 지우기
-const up = Math.round(H * 0.036); // 차 지붕이 잘리지 않게 위쪽으로 넓힘
+road = morph(morph(road, 3, false), 3, true); // 흩어진 작은 점 지우기
+road = morph(morph(road, 9, true), 9, false); // 차선과 횡단보도 줄무늬처럼 아스팔트에 둘러싸인 틈 메우기
 const out = Buffer.alloc(W * H * 4);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-	let v = 0;
-	for (let d = 0; d <= up; d++) if (y + d < H && m[(y + d) * W + x]) { v = 1; break; }
-	const i = (y * W + x) * 4;
-	out[i] = out[i + 1] = out[i + 2] = 255; out[i + 3] = v ? 255 : 0;
+	const i = y * W + x;
+	let v = band[i] ? road[i] : 0;
+	if (!band[i]) {
+		// 길 띠 바로 위쪽: 그 아래 길 가장자리가 보이는 곳이면 차 지붕도 보입니다.
+		for (let d = 1; d <= UP && y + d < H; d++) if (band[i + d * W]) { v = road[i + d * W]; break; }
+	}
+	out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 255;
+	out[i * 4 + 3] = v ? 255 : 0;
 }
-await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile('public/images/road-mask.png');
-const tint = Buffer.from(out); for (let i = 0; i < W * H; i++) { tint[i * 4] = 0; tint[i * 4 + 1] = 229; tint[i * 4 + 3] = out[i * 4 + 3] ? 150 : 0; }
-await sharp('design/town-board/day.png').resize(W, H, { fit: 'cover' }).composite([{ input: await sharp(tint, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer() }]).png().toFile(process.argv[2]);
+await sharp(out, { raw: { width: W, height: H, channels: 4 } }).resize(1200).png({ compressionLevel: 9 }).toFile('public/images/road-mask.png');
+if (process.argv[2]) {
+	const tint = Buffer.from(out);
+	for (let i = 0; i < W * H; i++) { tint[i * 4] = 0; tint[i * 4 + 1] = 229; tint[i * 4 + 3] = out[i * 4 + 3] ? 140 : 0; }
+	await sharp('design/town-board/day.png').resize(W, H, { fit: 'cover' }).composite([{ input: await sharp(tint, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer() }]).png().toFile(process.argv[2]);
+}
