@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# 쓰지 않은 원본·후보 그림 (용량이 커서 저장소에는 올리지 않음)
+design/

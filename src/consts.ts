@@ -12,20 +12,23 @@ export const SITE = {
 	avatar: '/images/me.webp',
 	// 머리글의 작은 얼굴 그림
 	icon: '/images/me-face.webp',
+	// 마을 그림에서 캐릭터가 서 있는 위치(가로 %, 세로 %)
+	townSpot: [43.5, 61],
 	heroImage: '/images/town.webp',
 	github: 'https://github.com/muniv',
 	email: '',
 };
 
-// town은 첫 화면 마을 그림에서 그 갈래의 건물이 놓인 가로 범위(%)입니다. 그림을 바꾸면 같이 고칩니다.
+// town은 첫 화면 마을 그림에서 그 갈래 건물 위에 말풍선을 띄울 위치(가로 %, 세로 %)입니다.
+// 마을 그림을 바꾸면 같이 고칩니다.
 // 글의 다섯 갈래. src/content/blog 아래의 폴더 이름(folder)으로 분류가 정해집니다.
 // 예: src/content/blog/기술사/글.md → 주소 /blog/pe/글/
 export const CATEGORIES = [
-	{ slug: 'pe', town: [3, 24], folder: '기술사', label: '기술사', emoji: '📝', description: '기술사 시험을 준비하며 정리한 내용' },
-	{ slug: 'phd', town: [24.5, 41.5], folder: '박사연구', label: '박사 연구', emoji: '🔬', description: '박사 과정 연구 기록과 논문 읽기' },
-	{ slug: 'ax', town: [42, 61], folder: 'AX', label: 'AX', emoji: '🚀', description: 'AX(AI 전환)를 추진하며 배운 것' },
-	{ slug: 'learning', town: [61.5, 79], folder: '책과강의', label: '책·강의', emoji: '📚', description: '책과 강의에서 얻은 것' },
-	{ slug: 'study', town: [79.5, 98], folder: '스터디', label: '스터디', emoji: '👥', description: '진행하는 스터디 기록' },
+	{ slug: 'pe', town: [11.8, 21], folder: '기술사', label: '기술사', emoji: '📝', description: '기술사 시험을 준비하며 정리한 내용' },
+	{ slug: 'phd', town: [50, 17], folder: '박사연구', label: '박사 연구', emoji: '🔬', description: 'AI 정책공학 박사 과정의 연구 기록과 논문 읽기' },
+	{ slug: 'ax', town: [67.5, 39], folder: 'AX', label: 'AX', emoji: '🚀', description: 'AX(AI 전환)를 추진하며 배운 것' },
+	{ slug: 'learning', town: [10.5, 67], folder: '책과강의', label: '책·강의', emoji: '📚', description: '책과 강의에서 얻은 것' },
+	{ slug: 'study', town: [88.5, 67], folder: '스터디', label: '스터디', emoji: '👥', description: '진행하는 스터디 기록' },
 ] as const;
 
 export const NAV = [

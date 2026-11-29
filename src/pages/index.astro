@@ -21,37 +21,66 @@ const houses = CATEGORIES.map((c) => ({
 ---
 
 <Base>
-	{
-		SITE.heroImage && (
-			<div class="banner" slot="banner">
+	<section class="game" slot="banner" aria-label="마을 지도">
+		<div class="game-scroll">
+			<div class="game-map">
 				<img
+					class="game-bg"
 					src={SITE.heroImage}
-					alt="공부방, 연구소, AI 사무실, 서점, 스터디 카페 건물이 나란히 선 작은 마을 그림"
-					width="2200"
-					height="943"
+					alt="학원, 연구소, AI 사무실, 서점, 카페가 있는 작은 마을을 위에서 내려다본 픽셀 그림"
+					width="2400"
+					height="1029"
 				/>
 				{
-					CATEGORIES.map((c) => (
-						<a
-							class="building"
-							href={`/category/${c.slug}/`}
-							style={`left:${c.town[0]}%;width:${c.town[1] - c.town[0]}%`}
-						>
-							<span>{c.label}</span>
+					houses.map((h) => (
+						<a class="marker" href={`/category/${h.slug}/`} style={`left:${h.town[0]}%;top:${h.town[1]}%`}>
+							<span class="marker-bubble">
+								<span aria-hidden="true">{h.emoji}</span>
+								{h.label}
+								{h.count > 0 && <b>{h.count}</b>}
+							</span>
 						</a>
 					))
 				}
+				<img
+					class="player"
+					src={SITE.avatar}
+					alt=""
+					style={`left:${SITE.townSpot[0]}%;top:${SITE.townSpot[1]}%`}
+					width="345"
+					height="520"
+				/>
 			</div>
-		)
-	}
-	<section class="hero">
-		{SITE.avatar && <img src={SITE.avatar} alt="노트북을 든 캐릭터와 작은 로봇" width="130" height="200" />}
-		<div class="bubble">
-			<h1>{SITE.author}</h1>
-			<p>{SITE.bio}</p>
+		</div>
+
+		<a class="hud hud-clock" href="/blog/" title="글 전체 보기">
+			<span class="clock-time" data-clock>--:--</span>
+			<span class="clock-sub">글 {allPosts.length}편</span>
+		</a>
+
+		<nav class="hud hud-menu" aria-label="바로가기">
+			<a href="/blog/">글</a>
+			<a href="/series/">시리즈</a>
+			<a href="/projects/">프로젝트</a>
+			<a href="/talks/">발표</a>
+			<a href="/about/">소개</a>
+		</nav>
+
+		<p class="hud hud-hint"><kbd>클릭</kbd> 말풍선을 눌러 건물에 들어가기</p>
+
+		<div class="dialog">
+			<img src={SITE.icon} alt="" width="72" height="72" />
+			<div>
+				<h1>{SITE.author}</h1>
+				<p>{SITE.bio}</p>
+			</div>
+			<span class="dialog-next" aria-hidden="true">▼</span>
 		</div>
 	</section>
 
+	<div class="section-head first">
+		<h2>다섯 갈래</h2>
+	</div>
 	<ul class="rooms">
 		{
 			houses.map((h) => (
@@ -118,3 +147,20 @@ const houses = CATEGORIES.map((c) => ({
 		)
 	}
 </Base>
+
+<script>
+	// 게임 화면의 시계: 방문자의 현재 시각을 보여줍니다.
+	const clock = document.querySelector<HTMLElement>('[data-clock]');
+	if (clock) {
+		const tick = () => {
+			const now = new Date();
+			clock.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+		};
+		tick();
+		setInterval(tick, 15000);
+	}
+
+	// 좁은 화면에서는 지도가 화면보다 넓으므로 가운데쯤에서 시작합니다.
+	const scroller = document.querySelector<HTMLElement>('.game-scroll');
+	if (scroller) scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) * 0.4;
+</script>

@@ -354,110 +354,250 @@ hr {
 	text-decoration: none;
 }
 
-/* 첫 화면: 화면 폭을 꽉 채우는 마을 그림 */
-.banner {
+/* 첫 화면: 게임 화면처럼 보이는 마을 지도 */
+.game {
 	position: relative;
 	border-bottom: 3px solid var(--line);
-	background: #8fc75a;
+	background: #4b4038;
+	font-family: var(--font-pixel);
+	--hud-bg: #f6e9cc;
+	--hud-ink: #40291f;
+	--hud-line: #3d2a20;
+	--hud-border: -3px 0 0 0 var(--hud-line), 3px 0 0 0 var(--hud-line), 0 -3px 0 0 var(--hud-line),
+		0 3px 0 0 var(--hud-line);
+}
+
+.game-scroll {
+	display: flex;
+	align-items: center;
+	max-height: calc(100vh - 96px);
 	overflow: hidden;
 }
 
-.banner img {
+/* 지도는 그림 비율을 그대로 유지해서, 말풍선 위치가 건물과 어긋나지 않게 합니다. */
+.game-map {
+	position: relative;
+	flex: none;
+	width: 100%;
+	aspect-ratio: 2400 / 1029;
+}
+
+.game-bg {
 	display: block;
 	width: 100%;
-	height: auto;
-	max-height: 640px;
-	aspect-ratio: 21 / 9;
-	object-fit: cover;
-	object-position: center 55%;
+	height: 100%;
 }
 
-/* 건물 위에 놓인 링크. 누르면 그 갈래의 글 목록으로 갑니다. */
-.building {
+.marker {
 	position: absolute;
-	top: 6%;
-	bottom: 26%;
-	display: flex;
-	align-items: flex-end;
-	justify-content: center;
+	transform: translate(-50%, -100%);
+	padding-bottom: 12px;
 	text-decoration: none;
+	animation: bob 1.6s steps(2) infinite;
 }
 
-.building span {
-	font-family: var(--font-pixel);
-	font-size: clamp(0.62rem, 1.1vw, 0.9rem);
-	color: #40291f;
+.marker:nth-of-type(2n) {
+	animation-delay: -0.8s;
+}
+
+.marker-bubble {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: clamp(0.7rem, 1.05vw, 0.95rem);
+	color: var(--hud-ink);
 	background: #fffdf7;
-	box-shadow:
-		-3px 0 0 0 #5a3524,
-		3px 0 0 0 #5a3524,
-		0 -3px 0 0 #5a3524,
-		0 3px 0 0 #5a3524;
-	padding: 1px 10px;
-	transform: translateY(50%);
-	transition: transform 0.12s steps(2);
+	box-shadow: var(--hud-border);
+	padding: 4px 10px;
 	white-space: nowrap;
 }
 
-.building:hover,
-.building:focus-visible {
-	background: rgb(255 255 255 / 0.18);
+/* 말풍선 꼬리 */
+.marker-bubble::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: -9px;
+	width: 9px;
+	height: 6px;
+	margin-left: -4px;
+	background: #fffdf7;
+	box-shadow:
+		-3px 0 0 0 var(--hud-line),
+		3px 0 0 0 var(--hud-line),
+		0 3px 0 0 var(--hud-line);
+}
+
+.marker-bubble b {
+	font-weight: 400;
+	font-size: 0.75em;
+	color: #fff;
+	background: #e2452c;
+	padding: 0 5px;
+}
+
+.marker:hover,
+.marker:focus-visible {
+	animation-play-state: paused;
+	text-decoration: none;
+	z-index: 2;
+}
+
+.marker:hover .marker-bubble,
+.marker:focus-visible .marker-bubble,
+.marker:hover .marker-bubble::after,
+.marker:focus-visible .marker-bubble::after {
+	background: #ffd24d;
+}
+
+@keyframes bob {
+	50% {
+		translate: 0 -5px;
+	}
+}
+
+.player {
+	position: absolute;
+	width: 4.6%;
+	height: auto;
+	transform: translate(-50%, -100%);
+	filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.25));
+	animation: bob 1.2s steps(2) infinite;
+	pointer-events: none;
+}
+
+/* 게임 화면 위의 버튼들 */
+.hud {
+	position: absolute;
+	margin: 0;
+	color: var(--hud-ink);
+}
+
+.hud-clock {
+	top: 16px;
+	right: 18px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	background: var(--hud-bg);
+	box-shadow: var(--hud-border), 0 7px 0 -1px rgb(0 0 0 / 0.3);
+	padding: 6px 14px 7px;
 	text-decoration: none;
 }
 
-.building:hover span,
-.building:focus-visible span {
+.hud-clock:hover {
 	background: #ffd24d;
-	transform: translateY(50%) translateY(-6px);
+	text-decoration: none;
 }
 
-/* 첫 화면: 캐릭터와 말풍선 */
-.hero {
+.clock-time {
+	font-family: var(--font-pixel-lg);
+	font-size: 1.35rem;
+	line-height: 1.2;
+	color: #fff6dc;
+	background: #3d2a20;
+	padding: 1px 10px;
+}
+
+.clock-sub {
+	font-size: 0.72rem;
+	margin-top: 4px;
+}
+
+.hud-menu {
+	top: 104px;
+	right: 18px;
 	display: flex;
-	align-items: flex-end;
-	gap: 24px;
-	padding: 0 0 6px;
+	flex-direction: column;
+	gap: 10px;
 }
 
-.hero img {
-	width: 130px;
-	height: auto;
-	flex: none;
+.hud-menu a {
+	font-size: 0.8rem;
+	text-align: center;
+	color: var(--hud-ink);
+	background: var(--hud-bg);
+	box-shadow: var(--hud-border), 0 6px 0 -1px rgb(0 0 0 / 0.3);
+	padding: 4px 10px;
 }
 
-.bubble {
-	position: relative;
-	flex: 1;
-	background: var(--panel);
-	box-shadow: var(--px-border), var(--px-depth);
-	margin: 3px 3px 12px;
-	padding: 18px 22px 20px;
+.hud-menu a:hover {
+	background: #ffd24d;
+	text-decoration: none;
+	translate: 0 -2px;
 }
 
-/* 말풍선 꼬리 */
-.bubble::before {
-	content: '';
+.hud-hint {
+	left: 18px;
+	top: 16px;
+	font-size: 0.75rem;
+	color: #fff6dc;
+	background: rgb(40 28 22 / 0.78);
+	padding: 5px 12px 5px 6px;
+}
+
+.hud-hint kbd {
+	font-family: inherit;
+	color: var(--hud-ink);
+	background: var(--hud-bg);
+	border-bottom: 3px solid #b99f74;
+	padding: 1px 7px;
+	margin-right: 6px;
+}
+
+/* 게임의 대화창 */
+.dialog {
 	position: absolute;
-	left: -15px;
-	bottom: 40px;
-	width: 12px;
-	height: 12px;
-	background: var(--panel);
-	box-shadow:
-		-3px 0 0 0 var(--line),
-		0 -3px 0 0 var(--line),
-		0 3px 0 0 var(--line);
+	left: 50%;
+	bottom: 22px;
+	width: min(620px, calc(100% - 40px));
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	color: var(--hud-ink);
+	background: var(--hud-bg);
+	box-shadow: var(--hud-border), 0 8px 0 -1px rgb(0 0 0 / 0.35);
+	padding: 12px 18px;
 }
 
-.bubble h1 {
-	font-size: 1.7rem;
-	margin: 0 0 0.25em;
+.dialog img {
+	width: 72px;
+	height: 72px;
+	flex: none;
+	background: #fffdf7;
+	box-shadow: var(--hud-border);
+	margin: 3px;
 }
 
-.bubble p {
-	color: var(--text-soft);
+.dialog h1 {
+	display: inline-block;
 	font-size: 1rem;
+	color: #fff6dc;
+	background: #c8553d;
+	padding: 0 10px;
+	margin: 0 0 6px;
+}
+
+.dialog p {
+	font-family: var(--font-sans);
+	font-size: 0.95rem;
+	line-height: 1.55;
 	margin: 0;
+}
+
+.dialog-next {
+	position: absolute;
+	right: 12px;
+	bottom: 6px;
+	font-size: 0.7rem;
+	color: #c8553d;
+	animation: bob 0.9s steps(2) infinite;
+}
+
+.section-head.first {
+	margin-top: 0;
 }
 
 /* 첫 화면: 다섯 갈래의 방 */
@@ -467,7 +607,7 @@ hr {
 	gap: 22px;
 	list-style: none;
 	padding: 0;
-	margin: 2.6em 0 0;
+	margin: 0;
 }
 
 /* 윗줄 3칸, 아랫줄 2칸을 가운데에 놓습니다. */
@@ -928,21 +1068,45 @@ article {
 		font-size: 16px;
 	}
 
-	h1,
-	.bubble h1 {
+	h1 {
 		font-size: 1.45rem;
 	}
 
-	.hero {
-		gap: 18px;
+	/* 좁은 화면: 지도를 옆으로 밀어서 보고, 대화창은 지도 아래에 둡니다. */
+	.game-scroll {
+		overflow-x: auto;
+		max-height: none;
 	}
 
-	.hero img {
-		width: 84px;
+	.game-map {
+		width: 940px;
 	}
 
-	.bubble {
-		padding: 14px 16px 16px;
+	.hud-menu {
+		display: none;
+	}
+
+	.hud-clock {
+		top: 10px;
+		right: 10px;
+	}
+
+	.hud-hint {
+		left: 10px;
+		top: 10px;
+	}
+
+	.dialog {
+		position: static;
+		width: auto;
+		transform: none;
+		margin: 3px;
+		box-shadow: var(--hud-border);
+	}
+
+	.dialog img {
+		width: 56px;
+		height: 56px;
 	}
 
 	.rooms {
@@ -983,8 +1147,13 @@ article {
 		scroll-behavior: auto;
 	}
 
-	.rooms a,
-	.building span {
+	.rooms a {
 		transition: none;
+	}
+
+	.marker,
+	.player,
+	.dialog-next {
+		animation: none;
 	}
 }
