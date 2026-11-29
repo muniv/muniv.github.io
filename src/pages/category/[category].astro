@@ -1,0 +1,29 @@
+---
+import CategoryChips from '../../components/CategoryChips.astro';
+import PostList from '../../components/PostList.astro';
+import { CATEGORIES } from '../../consts';
+import Base from '../../layouts/Base.astro';
+import { getCategory, getPosts, type Category, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return CATEGORIES.map((category) => ({
+		params: { category: category.slug },
+		props: { category, posts: posts.filter((p) => getCategory(p)?.slug === category.slug) },
+	}));
+}
+
+interface Props {
+	category: Category;
+	posts: Post[];
+}
+
+const { category, posts } = Astro.props;
+---
+
+<Base title={category.label} description={category.description}>
+	<h1>{category.emoji} {category.label}</h1>
+	<p class="page-intro">{category.description} · 글 {posts.length}편</p>
+	<CategoryChips current={category.slug} />
+	{posts.length === 0 ? <p class="empty">아직 발행한 글이 없습니다.</p> : <PostList posts={posts} showCategory={false} />}
+</Base>

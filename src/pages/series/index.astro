@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formatDate, getSeries } from '../../lib/content';
+
+const series = await getSeries();
+---
+
+<Base title="시리즈" description="주제별로 묶은 연재 글">
+	<h1>시리즈</h1>
+	<p class="page-intro">주제별로 묶은 연재 글과 학습 노트입니다.</p>
+	{series.length === 0 && <p class="empty">아직 시리즈가 없습니다.</p>}
+	<ul class="cards">
+		{
+			series.map((s) => (
+				<li class="card">
+					<h3>
+						<a href={`/series/${s.slug}/`}>{s.name}</a>
+					</h3>
+					<p>
+						글 {s.posts.length}편 · 최근 {formatDate(s.posts[s.posts.length - 1].data.pubDate)}
+					</p>
+				</li>
+			))
+		}
+	</ul>
+</Base>

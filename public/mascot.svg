@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="마스코트">
+  <path d="M60 22c-3-9 3-17 12-18 1 9-4 16-12 18z" fill="#7fb069"/>
+  <path d="M60 22c-1-7-7-11-14-10 1 7 7 11 14 10z" fill="#9cc98a"/>
+  <ellipse cx="60" cy="70" rx="44" ry="40" fill="#ffd9a8"/>
+  <ellipse cx="60" cy="74" rx="44" ry="36" fill="#ffcf96"/>
+  <circle cx="44" cy="68" r="5" fill="#3a2a22"/>
+  <circle cx="76" cy="68" r="5" fill="#3a2a22"/>
+  <circle cx="45.8" cy="66.2" r="1.6" fill="#fff"/>
+  <circle cx="77.8" cy="66.2" r="1.6" fill="#fff"/>
+  <ellipse cx="33" cy="80" rx="7" ry="4.5" fill="#ff9d8a" opacity=".7"/>
+  <ellipse cx="87" cy="80" rx="7" ry="4.5" fill="#ff9d8a" opacity=".7"/>
+  <path d="M52 80c3 5 13 5 16 0" fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>
+</svg>

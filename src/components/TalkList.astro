@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/content';
+
+interface Props {
+	talks: CollectionEntry<'talks'>[];
+}
+
+const { talks } = Astro.props;
+---
+
+<ul class="talk-list">
+	{
+		talks.map(({ data }) => (
+			<li>
+				<h3>
+					{data.title}
+					{data.draft && <span class="badge">초안</span>}
+				</h3>
+				<span class="meta">
+					{data.event} · <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+				</span>
+				{data.description && <p>{data.description}</p>}
+				{(data.slides || data.video) && (
+					<span class="card-links">
+						{data.slides && <a href={data.slides}>발표 자료</a>}
+						{data.video && <a href={data.video}>영상</a>}
+					</span>
+				)}
+			</li>
+		))
+	}
+</ul>

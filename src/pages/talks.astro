@@ -1,0 +1,13 @@
+---
+import TalkList from '../components/TalkList.astro';
+import Base from '../layouts/Base.astro';
+import { getTalks } from '../lib/content';
+
+const talks = await getTalks();
+---
+
+<Base title="발표" description="발표와 강의 기록">
+	<h1>발표</h1>
+	<p class="page-intro">발표와 강의 기록입니다.</p>
+	{talks.length === 0 ? <p class="empty">아직 등록한 발표가 없습니다.</p> : <TalkList talks={talks} />}
+</Base>

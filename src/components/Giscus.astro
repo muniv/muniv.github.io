@@ -1,0 +1,55 @@
+---
+import { GISCUS } from '../consts';
+
+const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+---
+
+{
+	enabled && (
+		<section class="comments" aria-label="댓글">
+			<div
+				id="giscus-mount"
+				data-repo={GISCUS.repo}
+				data-repo-id={GISCUS.repoId}
+				data-category={GISCUS.category}
+				data-category-id={GISCUS.categoryId}
+			/>
+		</section>
+	)
+}
+
+<script>
+	const mount = document.getElementById('giscus-mount');
+	const giscusTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+	if (mount) {
+		const script = document.createElement('script');
+		script.src = 'https://giscus.app/client.js';
+		script.async = true;
+		script.crossOrigin = 'anonymous';
+		const attrs: Record<string, string> = {
+			'data-repo': mount.dataset.repo ?? '',
+			'data-repo-id': mount.dataset.repoId ?? '',
+			'data-category': mount.dataset.category ?? '',
+			'data-category-id': mount.dataset.categoryId ?? '',
+			'data-mapping': 'pathname',
+			'data-strict': '1',
+			'data-reactions-enabled': '1',
+			'data-emit-metadata': '0',
+			'data-input-position': 'bottom',
+			'data-theme': giscusTheme(),
+			'data-lang': 'ko',
+		};
+		for (const [key, value] of Object.entries(attrs)) script.setAttribute(key, value);
+		mount.appendChild(script);
+
+		// 사이트 테마를 바꾸면 댓글 창 테마도 같이 바꿉니다.
+		window.addEventListener('themechange', () => {
+			const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+			frame?.contentWindow?.postMessage(
+				{ giscus: { setConfig: { theme: giscusTheme() } } },
+				'https://giscus.app',
+			);
+		});
+	}
+</script>

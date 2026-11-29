@@ -1,0 +1,29 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE } from '../consts';
+
+interface Props {
+	title?: string;
+	description?: string;
+	type?: 'website' | 'article';
+}
+
+const { title, description = SITE.description, type } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title={fullTitle} description={description} type={type} />
+	</head>
+	<body>
+		<Header />
+		<main class="wrap">
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>

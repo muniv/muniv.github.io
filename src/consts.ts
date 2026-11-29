@@ -1,5 +1,48 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+// 사이트 전체 설정. 이름, 소개, 링크는 여기서 바꿉니다.
 
-export const SITE_TITLE = 'Astro Blog';
-export const SITE_DESCRIPTION = 'Welcome to my website!';
+export const SITE = {
+	title: 'muniv',
+	description: '배우고 만든 것을 기록합니다.',
+	author: 'muniv',
+	bio: '배우고 만든 것을 기록합니다. 글, 프로젝트, 발표를 한곳에 모아 둡니다.',
+	// 화면 맨 위 띠에 보이는 인사말
+	greeting: '안녕하세요, muniv의 블로그입니다 :)',
+	// 첫 화면의 캐릭터 그림. public 폴더에 내 그림을 넣고 파일 이름을 바꾸면 됩니다.
+	avatar: '/mascot.svg',
+	github: 'https://github.com/muniv',
+	email: '',
+};
+
+// 글의 다섯 갈래. src/content/blog 아래의 폴더 이름(folder)으로 분류가 정해집니다.
+// 예: src/content/blog/기술사/글.md → 주소 /blog/pe/글/
+export const CATEGORIES = [
+	{ slug: 'pe', folder: '기술사', label: '기술사', emoji: '📝', description: '기술사 시험을 준비하며 정리한 내용' },
+	{ slug: 'phd', folder: '박사연구', label: '박사 연구', emoji: '🔬', description: '박사 과정 연구 기록과 논문 읽기' },
+	{ slug: 'ax', folder: 'AX', label: 'AX', emoji: '🚀', description: 'AX(AI 전환)를 추진하며 배운 것' },
+	{ slug: 'learning', folder: '책과강의', label: '책·강의', emoji: '📚', description: '책과 강의에서 얻은 것' },
+	{ slug: 'study', folder: '스터디', label: '스터디', emoji: '👥', description: '진행하는 스터디 기록' },
+] as const;
+
+export const NAV = [
+	{ href: '/blog/', label: '글' },
+	{ href: '/series/', label: '시리즈' },
+	{ href: '/projects/', label: '프로젝트' },
+	{ href: '/talks/', label: '발표' },
+	{ href: '/about/', label: '소개' },
+];
+
+// 댓글(giscus). https://giscus.app/ko 에서 저장소를 입력하면 나오는 값을 채웁니다.
+// repoId가 비어 있으면 댓글 영역을 표시하지 않습니다.
+export const GISCUS = {
+	repo: '',
+	repoId: '',
+	category: 'Announcements',
+	categoryId: '',
+};
+
+// 뉴스레터. 이메일 구독 서비스(Buttondown 등)의 폼 주소를 넣으면 구독 폼이 표시됩니다.
+// 비어 있으면 구독 페이지에 RSS 안내만 표시합니다.
+export const NEWSLETTER = {
+	formAction: '',
+	emailFieldName: 'email',
+};

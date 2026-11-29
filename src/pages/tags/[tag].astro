@@ -1,0 +1,32 @@
+---
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, slugify, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	const tags = new Map<string, { name: string; posts: Post[] }>();
+	for (const post of posts) {
+		for (const name of post.data.tags) {
+			const slug = slugify(name);
+			const entry = tags.get(slug) ?? { name, posts: [] };
+			entry.posts.push(post);
+			tags.set(slug, entry);
+		}
+	}
+	return [...tags.entries()].map(([tag, props]) => ({ params: { tag }, props }));
+}
+
+interface Props {
+	name: string;
+	posts: Post[];
+}
+
+const { name, posts } = Astro.props;
+---
+
+<Base title={`#${name}`} description={`${name} 태그가 붙은 글`}>
+	<h1>#{name}</h1>
+	<p class="page-intro">글 {posts.length}편</p>
+	<PostList posts={posts} />
+</Base>

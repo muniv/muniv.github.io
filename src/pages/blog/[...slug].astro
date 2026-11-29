@@ -1,20 +1,109 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Giscus from '../../components/Giscus.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getCategory, getPosts, getSeries, slugify, type Post } from '../../lib/content';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
+	const posts = await getPosts();
+	const allSeries = await getSeries();
+	return posts.map((post, i) => ({
 		params: { slug: post.id },
-		props: post,
+		props: {
+			post,
+			// 목록은 최신순이라 다음 글이 앞, 이전 글이 뒤에 있습니다.
+			newer: posts[i - 1],
+			older: posts[i + 1],
+			series: allSeries.find((s) => s.name === post.data.series),
+		},
 	}));
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
+interface Props {
+	post: Post;
+	newer?: Post;
+	older?: Post;
+	series?: Awaited<ReturnType<typeof getSeries>>[number];
+}
+
+const { post, newer, older, series } = Astro.props;
+const { data } = post;
+const category = getCategory(post);
 const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data}>
-	<Content />
-</BlogPost>
+<Base title={data.title} description={data.description} type="article">
+	<article>
+		<header class="post-header">
+			<h1>
+				{data.title}
+				{data.draft && <span class="badge">초안</span>}
+			</h1>
+			<div class="meta">
+				{category && (
+					<a href={`/category/${category.slug}/`}>
+						{category.emoji} {category.label}
+					</a>
+				)}
+				<time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+				{data.updatedDate && <span>수정 {formatDate(data.updatedDate)}</span>}
+				{
+					data.tags.length > 0 && (
+						<ul class="tags">
+							{data.tags.map((tag) => (
+								<li>
+									<a href={`/tags/${slugify(tag)}/`}>#{tag}</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</div>
+		</header>
+
+		{
+			series && (
+				<nav class="series-box" aria-label="시리즈 목차">
+					<strong>
+						시리즈: <a href={`/series/${series.slug}/`}>{series.name}</a>
+					</strong>
+					<ol>
+						{series.posts.map((p) => (
+							<li aria-current={p.id === post.id ? 'true' : undefined}>
+								{p.id === post.id ? p.data.title : <a href={`/blog/${p.id}/`}>{p.data.title}</a>}
+							</li>
+						))}
+					</ol>
+				</nav>
+			)
+		}
+
+		{data.heroImage && <Image src={data.heroImage} alt="" width={1440} />}
+
+		<div class="prose">
+			<Content />
+		</div>
+	</article>
+
+	{
+		(older || newer) && (
+			<nav class="post-nav" aria-label="이전 글과 다음 글">
+				{older && (
+					<a class="prev" href={`/blog/${older.id}/`}>
+						<small>이전 글</small>
+						{older.data.title}
+					</a>
+				)}
+				{newer && (
+					<a class="next" href={`/blog/${newer.id}/`}>
+						<small>다음 글</small>
+						{newer.data.title}
+					</a>
+				)}
+			</nav>
+		)
+	}
+
+	<Giscus />
+</Base>

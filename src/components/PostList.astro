@@ -1,0 +1,34 @@
+---
+import { formatDate, getCategory, type Post } from '../lib/content';
+
+interface Props {
+	posts: Post[];
+	numbered?: boolean;
+	showCategory?: boolean;
+}
+
+const { posts, numbered = false, showCategory = true } = Astro.props;
+---
+
+<ul class="post-list">
+	{
+		posts.map((post, i) => (
+			<li>
+				<a href={`/blog/${post.id}/`}>
+					<span class="post-title">
+						{numbered && <span class="num">{i + 1}.</span>}
+						{post.data.title}
+						{post.data.draft && <span class="badge">초안</span>}
+					</span>
+					{post.data.description && <span class="post-desc">{post.data.description}</span>}
+					{showCategory && getCategory(post) && (
+						<span class="post-desc">
+							{getCategory(post)!.emoji} {getCategory(post)!.label}
+						</span>
+					)}
+				</a>
+				<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+			</li>
+		))
+	}
+</ul>

@@ -1,0 +1,22 @@
+---
+import { CATEGORIES } from '../consts';
+
+interface Props {
+	current?: string;
+}
+
+const { current } = Astro.props;
+---
+
+<ul class="chips">
+	<li><a href="/blog/" aria-current={current ? undefined : 'page'}>전체</a></li>
+	{
+		CATEGORIES.map((c) => (
+			<li>
+				<a href={`/category/${c.slug}/`} aria-current={current === c.slug ? 'page' : undefined}>
+					{c.emoji} {c.label}
+				</a>
+			</li>
+		))
+	}
+</ul>
