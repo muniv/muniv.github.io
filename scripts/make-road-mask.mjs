@@ -28,7 +28,10 @@ for (let i = 0; i < W * H; i++) {
 	if (!band[i]) continue;
 	const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2];
 	const flat = Math.max(r, g, b) - Math.min(r, g, b) < 32;
-	road[i] = flat && REFS.some(([R0, G0, B0]) => Math.abs(r - R0) + Math.abs(g - G0) + Math.abs(b - B0) < 34) ? 1 : 0;
+	const asphalt = flat && REFS.some(([R0, G0, B0]) => Math.abs(r - R0) + Math.abs(g - G0) + Math.abs(b - B0) < 34);
+	// 횡단보도 줄무늬와 차선은 지붕이나 인도보다 훨씬 흰색에 가깝습니다. 차는 그 위로 지나가야 합니다.
+	const whitePaint = r > 222 && g > 214 && b > 200 && Math.max(r, g, b) - Math.min(r, g, b) < 34;
+	road[i] = asphalt || whitePaint ? 1 : 0;
 }
 const morph = (src, radius, dilate) => {
 	const tmp = new Uint8Array(W * H), out = new Uint8Array(W * H);
@@ -45,7 +48,7 @@ const morph = (src, radius, dilate) => {
 	return out;
 };
 road = morph(morph(road, 3, false), 3, true); // 흩어진 작은 점 지우기
-road = morph(morph(road, 9, true), 9, false); // 차선과 횡단보도 줄무늬처럼 아스팔트에 둘러싸인 틈 메우기
+road = morph(morph(road, 12, true), 12, false); // 차선과 횡단보도 줄무늬처럼 아스팔트에 둘러싸인 틈 메우기
 const out = Buffer.alloc(W * H * 4);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 	const i = y * W + x;

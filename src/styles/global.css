@@ -591,14 +591,19 @@ hr {
 	z-index: 4;
 }
 
+/* 밤에는 고양이가 어둠에 묻히지 않게 옅은 빛 테두리를 줍니다. */
+.game[data-phase='night'] .cat img {
+	filter: drop-shadow(0 0 2px rgb(255 236 190 / 0.95)) drop-shadow(0 0 1px rgb(255 236 190 / 0.9));
+}
+
 /* 자동차 층: 길이 보이는 곳에서만 차가 보이도록 길 모양으로 잘라, 건물과 나무 뒤로 지나가게 합니다. */
 .cars {
 	position: absolute;
 	inset: 0;
 	z-index: 1;
 	pointer-events: none;
-	-webkit-mask: url('/images/road-mask.png?v=3') center / 100% 100% no-repeat;
-	mask: url('/images/road-mask.png?v=3') center / 100% 100% no-repeat;
+	-webkit-mask: url('/images/road-mask.png?v=4') center / 100% 100% no-repeat;
+	mask: url('/images/road-mask.png?v=4') center / 100% 100% no-repeat;
 }
 
 .car {

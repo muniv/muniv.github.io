@@ -333,7 +333,7 @@ const houses = CATEGORIES.map((c) => ({
 
 		const step = (place: Place, id: number) =>
 			new Promise<boolean>((resolve) => {
-				const duration = Math.max(120, span(here.x, here.y, place.x, place.y) * 60);
+				const duration = Math.max(100, span(here.x, here.y, place.x, place.y) * 38);
 				if (Math.abs(place.x - here.x) > 0.3) player.style.scale = place.x > here.x ? '-1 1' : '1 1';
 				player.style.transition = `left ${duration}ms linear, top ${duration}ms linear`;
 				player.style.left = `${place.x}%`;

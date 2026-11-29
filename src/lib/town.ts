@@ -19,6 +19,12 @@ export const WALK_NODES: Record<string, [number, number]> = {
 	cw: [48, 49],
 	plaza: [43.5, 61],
 	pl: [31.5, 57],
+	// 광장에서 AX 건물 쪽으로 질러가는 골목
+	c1: [54.5, 52],
+	c2: [56.5, 69.5],
+	c3: [64.5, 74],
+	// 오른쪽 위 길가
+	e0: [76.5, 31.5],
 	// 건물로 가는 샛길
 	p1: [25.8, 46],
 	p2: [23.5, 39.5],
@@ -36,6 +42,7 @@ export const WALK_NODES: Record<string, [number, number]> = {
 	board: [42.1, 61.5],
 	cat: [41.6, 65.5],
 	cat2: [26.2, 91],
+	cat3: [87.3, 18.4],
 };
 
 export const WALK_EDGES: [string, string][] = [
@@ -66,8 +73,16 @@ export const WALK_EDGES: [string, string][] = [
 	['b3', 'learning'],
 	['w6', 'w7'],
 	['w7', 'study'],
+	['cw', 'c1'],
+	['c1', 'c2'],
+	['c2', 'c3'],
+	['c3', 'ax'],
+	['c3', 'w3'],
+	['plaza', 'j12'],
 	['plaza', 'board'],
 	['plaza', 'cat'],
+	['j5', 'e0'],
+	['e0', 'cat3'],
 	['b3', 'cat2'],
 	['learning', 'cat2'],
 ];
