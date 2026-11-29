@@ -851,23 +851,24 @@ hr {
 	margin: 0;
 }
 
+/* 방마다 정해진 바탕색(순서를 바꿔도 색은 방을 따라갑니다) */
 .rooms li {
 	--tint: #ffe3d8;
 }
 
-.rooms li:nth-child(2) {
+.rooms li[data-room='phd'] {
 	--tint: #dcecff;
 }
 
-.rooms li:nth-child(3) {
+.rooms li[data-room='ax'] {
 	--tint: #dcf5dc;
 }
 
-.rooms li:nth-child(4) {
+.rooms li[data-room='learning'] {
 	--tint: #fff0c2;
 }
 
-.rooms li:nth-child(5) {
+.rooms li[data-room='study'] {
 	--tint: #eadfff;
 }
 
