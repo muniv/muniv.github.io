@@ -1,4 +1,4 @@
-# muniv 블로그
+# muni 블로그
 
 Astro로 만든 개인 사이트입니다. GitHub Pages로 배포합니다.
 

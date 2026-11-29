@@ -1,12 +1,12 @@
 // 사이트 전체 설정. 이름, 소개, 링크는 여기서 바꿉니다.
 
 export const SITE = {
-	title: 'muniv',
-	description: '배우고 만든 것을 기록합니다.',
-	author: 'muniv',
-	bio: '배우고 만든 것을 기록합니다. 글, 프로젝트, 발표를 한곳에 모아 둡니다.',
+	title: 'muni',
+	description: '배우고 만든 것을 유일무니한 시각으로 기록합니다.',
+	author: 'muni',
+	bio: '배우고 만든 것을 유일무니한 시각으로 기록합니다.',
 	// 화면 맨 위 띠에 보이는 인사말
-	greeting: '안녕하세요, muniv의 블로그입니다 :)',
+	greeting: '안녕하세요, muni의 블로그입니다 :)',
 	// 캐릭터 그림. public/images 폴더의 파일을 바꾸면 그림이 바뀝니다.
 	// 첫 화면의 마을 그림은 시간대별로 town-morning, town-day, town-sunset, town-night.webp 네 장입니다.
 	// 분류 그림은 public/images/<분류 slug>.webp 입니다.
@@ -41,9 +41,9 @@ export const NAV = [
 ];
 
 // 댓글과 방명록(giscus). 댓글은 이 저장소의 GitHub Discussions에 저장됩니다.
-// https://github.com/apps/giscus 에서 저장소에 giscus 앱을 설치한 뒤 enabled를 true로 바꿉니다.
+// 저장소에 giscus 앱(https://github.com/apps/giscus)이 설치되어 있어야 합니다. enabled를 false로 바꾸면 꺼집니다.
 export const GISCUS = {
-	enabled: false,
+	enabled: true,
 	repo: 'muniv/muniv.github.io',
 	repoId: 'MDEwOlJlcG9zaXRvcnkzOTY4MzkyNDg=',
 	category: 'Announcements',
