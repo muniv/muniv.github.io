@@ -26,11 +26,22 @@ const houses = CATEGORIES.map((c) => ({
 			<div class="game-map">
 				<img
 					class="game-bg"
-					src={SITE.heroImage}
+					data-town
 					alt="학원, 연구소, AI 사무실, 서점, 카페가 있는 작은 마을을 위에서 내려다본 픽셀 그림"
 					width="2400"
 					height="1029"
 				/>
+				<noscript><img class="game-bg" src="/images/town-day.webp" alt="" width="2400" height="1029" /></noscript>
+				<script is:inline>
+					// 방문자의 현재 시각에 맞는 마을 그림(아침, 낮, 저녁, 밤)을 고릅니다.
+					(() => {
+						const h = new Date().getHours();
+						const phase = h >= 5 && h < 9 ? 'morning' : h >= 9 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'sunset' : 'night';
+						const img = document.querySelector('[data-town]');
+						img.src = `/images/town-${phase}.webp`;
+						img.closest('.game').dataset.phase = phase;
+					})();
+				</script>
 				{
 					houses.map((h) => (
 						<a class="marker" href={`/category/${h.slug}/`} style={`left:${h.town[0]}%;top:${h.town[1]}%`}>
@@ -53,10 +64,13 @@ const houses = CATEGORIES.map((c) => ({
 			</div>
 		</div>
 
-		<a class="hud hud-clock" href="/blog/" title="글 전체 보기">
-			<span class="clock-time" data-clock>--:--</span>
-			<span class="clock-sub">글 {allPosts.length}편</span>
-		</a>
+		<div class="hud hud-clock">
+			<button type="button" data-phase-button title="눌러서 시간대 바꿔 보기">
+				<span class="clock-time" data-clock>--:--</span>
+				<span class="clock-sub" data-phase-label>낮</span>
+			</button>
+			<a href="/blog/">글 {allPosts.length}편</a>
+		</div>
 
 		<nav class="hud hud-menu" aria-label="바로가기">
 			<a href="/blog/">글</a>
@@ -159,6 +173,34 @@ const houses = CATEGORIES.map((c) => ({
 		tick();
 		setInterval(tick, 15000);
 	}
+
+	// 시계를 누르면 아침 → 낮 → 저녁 → 밤 순서로 마을의 시간대를 바꿔 볼 수 있습니다.
+	const PHASES = [
+		['morning', '아침'],
+		['day', '낮'],
+		['sunset', '저녁'],
+		['night', '밤'],
+	] as const;
+	const game = document.querySelector<HTMLElement>('.game');
+	const town = document.querySelector<HTMLImageElement>('[data-town]');
+	const phaseLabel = document.querySelector<HTMLElement>('[data-phase-label]');
+	const showLabel = () => {
+		const found = PHASES.find(([key]) => key === game?.dataset.phase);
+		if (phaseLabel && found) phaseLabel.textContent = found[1];
+	};
+	showLabel();
+	document.querySelector('[data-phase-button]')?.addEventListener('click', () => {
+		if (!game || !town) return;
+		const index = PHASES.findIndex(([key]) => key === game.dataset.phase);
+		const [next] = PHASES[(index + 1) % PHASES.length];
+		const loader = new Image();
+		loader.onload = () => {
+			town.src = loader.src;
+			game.dataset.phase = next;
+			showLabel();
+		};
+		loader.src = `/images/town-${next}.webp`;
+	});
 
 	// 좁은 화면에서는 지도가 화면보다 넓으므로 가운데쯤에서 시작합니다.
 	const scroller = document.querySelector<HTMLElement>('.game-scroll');

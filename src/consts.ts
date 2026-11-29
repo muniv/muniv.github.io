@@ -7,14 +7,14 @@ export const SITE = {
 	bio: '배우고 만든 것을 기록합니다. 글, 프로젝트, 발표를 한곳에 모아 둡니다.',
 	// 화면 맨 위 띠에 보이는 인사말
 	greeting: '안녕하세요, muniv의 블로그입니다 :)',
-	// 캐릭터 그림과 첫 화면 맨 위의 마을 그림. public/images 폴더의 파일을 바꾸면 그림이 바뀝니다.
+	// 캐릭터 그림. public/images 폴더의 파일을 바꾸면 그림이 바뀝니다.
+	// 첫 화면의 마을 그림은 시간대별로 town-morning, town-day, town-sunset, town-night.webp 네 장입니다.
 	// 분류 그림은 public/images/<분류 slug>.webp 입니다.
 	avatar: '/images/me.webp',
 	// 머리글의 작은 얼굴 그림
 	icon: '/images/me-face.webp',
 	// 마을 그림에서 캐릭터가 서 있는 위치(가로 %, 세로 %)
 	townSpot: [43.5, 61],
-	heroImage: '/images/town.webp',
 	github: 'https://github.com/muniv',
 	email: '',
 };

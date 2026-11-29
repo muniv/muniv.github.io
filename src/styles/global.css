@@ -388,6 +388,14 @@ hr {
 	height: 100%;
 }
 
+.game[data-phase='night'] {
+	background: #1c2140;
+}
+
+.game[data-phase='sunset'] {
+	background: #7a4a3c;
+}
+
 .marker {
 	position: absolute;
 	transform: translate(-50%, -100%);
@@ -480,15 +488,32 @@ hr {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	gap: 4px;
 	background: var(--hud-bg);
 	box-shadow: var(--hud-border), 0 7px 0 -1px rgb(0 0 0 / 0.3);
-	padding: 6px 14px 7px;
-	text-decoration: none;
+	padding: 6px 12px 6px;
 }
 
-.hud-clock:hover {
-	background: #ffd24d;
-	text-decoration: none;
+.hud-clock button {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+.hud-clock a {
+	font-size: 0.72rem;
+	color: var(--hud-ink);
+	border-top: 2px dotted #b99f74;
+	padding-top: 3px;
+	width: 100%;
+	text-align: center;
 }
 
 .clock-time {
@@ -500,13 +525,16 @@ hr {
 	padding: 1px 10px;
 }
 
+.hud-clock button:hover .clock-time {
+	background: #c8553d;
+}
+
 .clock-sub {
 	font-size: 0.72rem;
-	margin-top: 4px;
 }
 
 .hud-menu {
-	top: 104px;
+	top: 128px;
 	right: 18px;
 	display: flex;
 	flex-direction: column;
