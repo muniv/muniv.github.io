@@ -8,9 +8,11 @@ interface Props {
 	title?: string;
 	description?: string;
 	type?: 'website' | 'article';
+	// 목록 화면처럼 넓게 쓰는 페이지는 머리글과 같은 폭으로 펼칩니다.
+	wide?: boolean;
 }
 
-const { title, description = SITE.description, type } = Astro.props;
+const { title, description = SITE.description, type, wide = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 ---
 
@@ -22,7 +24,7 @@ const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 	<body>
 		<Header />
 		<slot name="banner" />
-		<main class="wrap">
+		<main class:list={['wrap', { wide }]}>
 			<slot />
 		</main>
 		<Footer />

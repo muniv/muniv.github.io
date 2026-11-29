@@ -15,7 +15,7 @@ interface Props {
 const { series } = Astro.props;
 ---
 
-<Base title={`시리즈: ${series.name}`} description={`${series.name} 시리즈의 글 목록`}>
+<Base wide title={`시리즈: ${series.name}`} description={`${series.name} 시리즈의 글 목록`}>
 	<h1>{series.name}</h1>
 	<p class="page-intro">시리즈 · 글 {series.posts.length}편</p>
 	<PostList posts={series.posts} numbered />

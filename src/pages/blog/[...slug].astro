@@ -30,10 +30,14 @@ interface Props {
 const { post, newer, older, series } = Astro.props;
 const { data } = post;
 const category = getCategory(post);
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+// 목차에는 본문의 큰 제목(##)과 작은 제목(###)만 넣습니다.
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <Base title={data.title} description={data.description} type="article">
+	<div class:list={['post-layout', { 'has-toc': toc.length > 1 }]}>
+	<div class="post-main">
 	<article>
 		<header class="post-header">
 			<h1>
@@ -106,4 +110,37 @@ const { Content } = await render(post);
 	}
 
 	<Giscus />
+	</div>
+	{
+		toc.length > 1 && (
+			<aside class="toc" aria-label="목차">
+				<strong>목차</strong>
+				<ol>
+					{toc.map((h) => (
+						<li class={`depth-${h.depth}`}>
+							<a href={`#${h.slug}`}>{h.text}</a>
+						</li>
+					))}
+				</ol>
+			</aside>
+		)
+	}
+	</div>
 </Base>
+
+<script>
+	// 지금 읽고 있는 제목을 목차에서 표시합니다.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+	if (links.length) {
+		const targets = links
+			.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+			.filter((el): el is HTMLElement => Boolean(el));
+		const mark = () => {
+			let current = targets[0];
+			for (const target of targets) if (target.getBoundingClientRect().top < 140) current = target;
+			for (const link of links) link.classList.toggle('active', decodeURIComponent(link.hash.slice(1)) === current?.id);
+		};
+		mark();
+		document.addEventListener('scroll', mark, { passive: true });
+	}
+</script>

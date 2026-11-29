@@ -25,7 +25,7 @@ interface Props {
 const { name, posts } = Astro.props;
 ---
 
-<Base title={`#${name}`} description={`${name} 태그가 붙은 글`}>
+<Base wide title={`#${name}`} description={`${name} 태그가 붙은 글`}>
 	<h1>#{name}</h1>
 	<p class="page-intro">글 {posts.length}편</p>
 	<PostList posts={posts} />

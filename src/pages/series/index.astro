@@ -5,7 +5,7 @@ import { formatDate, getSeries } from '../../lib/content';
 const series = await getSeries();
 ---
 
-<Base title="시리즈" description="주제별로 묶은 연재 글">
+<Base wide title="시리즈" description="주제별로 묶은 연재 글">
 	<h1>시리즈</h1>
 	<p class="page-intro">주제별로 묶은 연재 글과 학습 노트입니다.</p>
 	{series.length === 0 && <p class="empty">아직 시리즈가 없습니다.</p>}
