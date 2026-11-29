@@ -46,18 +46,19 @@
 }
 
 :root[data-theme='dark'] {
-	--bg: #2b211b;
-	--dot: #382c24;
-	--bg-soft: #3a2d25;
-	--panel: #43352b;
-	--text: #f5e8d2;
-	--text-soft: #c4ad94;
-	--line: #140e0a;
-	--shade: #1c1410;
-	--border: #5c4a3c;
-	--accent: #f39a78;
-	--accent-soft: #5a3225;
-	--green: #a3c777;
+	/* 밤하늘 색 */
+	--bg: #1f2542;
+	--dot: #2a3157;
+	--bg-soft: #2b3258;
+	--panel: #313962;
+	--text: #f6eedb;
+	--text-soft: #bcc0dc;
+	--line: #0e1126;
+	--shade: #151a35;
+	--border: #4c558a;
+	--accent: #ffa37f;
+	--accent-soft: #4b3552;
+	--green: #a5dd8f;
 	color-scheme: dark;
 }
 
@@ -524,7 +525,7 @@ hr {
 
 :root[data-theme='dark'] .chips a:hover,
 :root[data-theme='dark'] .chips a[aria-current='page'] {
-	color: #2b211b;
+	color: #1f2542;
 }
 
 /* 글 목록 */

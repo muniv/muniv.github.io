@@ -37,7 +37,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		try {
 			saved = localStorage.getItem('theme');
 		} catch {}
-		const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-		document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+		// 기본은 밝은 화면이고, 방문자가 버튼으로 고른 경우에만 밤 화면을 씁니다.
+		document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
 	})();
 </script>
