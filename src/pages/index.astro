@@ -44,11 +44,20 @@ const houses = CATEGORIES.map((c) => ({
 				</script>
 				{
 					houses.map((h) => (
-						<a class="marker" href={`/category/${h.slug}/`} style={`left:${h.town[0]}%;top:${h.town[1]}%`}>
-							<span class="marker-bubble">
-								<span aria-hidden="true">{h.emoji}</span>
-								{h.label}
-								{h.count > 0 && <b>{h.count}</b>}
+						<a
+							class="marker"
+							href={`/category/${h.slug}/`}
+							style={`left:${h.town[0]}%;top:${h.town[1]}%`}
+							data-door-x={h.door[0]}
+							data-door-y={h.door[1]}
+						>
+							<span class="marker-shape">
+								<span class="marker-box">
+									<img src={`/images/icon-${h.slug}.webp`} alt="" width="40" height="40" />
+									<span class="marker-label">{h.label}</span>
+								</span>
+								<span class="marker-tail" />
+								{h.count > 0 && <b class="marker-count">{h.count}</b>}
 							</span>
 						</a>
 					))
@@ -80,7 +89,7 @@ const houses = CATEGORIES.map((c) => ({
 			<a href="/about/">소개</a>
 		</nav>
 
-		<p class="hud hud-hint"><kbd>클릭</kbd> 말풍선을 눌러 건물에 들어가기</p>
+		<p class="hud hud-hint"><kbd>클릭</kbd> 길을 누르면 이동, 말풍선을 누르면 건물로 들어가기</p>
 
 		<div class="dialog">
 			<img src={SITE.icon} alt="" width="72" height="72" />
@@ -201,6 +210,63 @@ const houses = CATEGORIES.map((c) => ({
 		};
 		loader.src = `/images/town-${next}.webp`;
 	});
+
+	// 캐릭터 이동: 지도를 누르면 그곳으로 걸어가고, 말풍선을 누르면 건물 문까지 걸어가 들어갑니다.
+	const map = document.querySelector<HTMLElement>('.game-map');
+	const player = document.querySelector<HTMLElement>('.player');
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (map && player) {
+		const start = { x: parseFloat(player.style.left), y: parseFloat(player.style.top) };
+		let position = { ...start };
+		let trip = 0;
+
+		// (x, y)는 지도 크기에 대한 %입니다. 도착하면 resolve합니다.
+		const walkTo = (x: number, y: number) =>
+			new Promise<void>((resolve) => {
+				const id = ++trip;
+				const ratio = map.clientHeight / map.clientWidth;
+				const distance = Math.hypot(x - position.x, (y - position.y) * ratio);
+				const duration = Math.max(250, Math.min(2600, distance * 55));
+				player.style.scale = x > position.x ? '-1 1' : '1 1';
+				player.style.transition = `left ${duration}ms linear, top ${duration}ms linear`;
+				player.classList.add('walking');
+				player.style.left = `${x}%`;
+				player.style.top = `${y}%`;
+				position = { x, y };
+				setTimeout(() => {
+					if (id !== trip) return;
+					player.classList.remove('walking');
+					resolve();
+				}, duration);
+			});
+
+		map.addEventListener('click', (event) => {
+			const marker = (event.target as HTMLElement).closest<HTMLAnchorElement>('.marker');
+			if (marker) {
+				// 새 탭으로 열기 등은 브라우저 기본 동작에 맡깁니다.
+				if (reduceMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+				walkTo(Number(marker.dataset.doorX), Number(marker.dataset.doorY)).then(() => {
+					player.classList.add('entering');
+					setTimeout(() => (location.href = marker.href), 280);
+				});
+				return;
+			}
+			const rect = map.getBoundingClientRect();
+			walkTo(((event.clientX - rect.left) / rect.width) * 100, ((event.clientY - rect.top) / rect.height) * 100);
+		});
+
+		// 뒤로 가기로 돌아왔을 때 캐릭터를 처음 자리로 되돌립니다.
+		window.addEventListener('pageshow', () => {
+			trip++;
+			player.style.transition = 'none';
+			player.classList.remove('entering', 'walking');
+			player.style.left = `${start.x}%`;
+			player.style.top = `${start.y}%`;
+			position = { ...start };
+		});
+	}
 
 	// 좁은 화면에서는 지도가 화면보다 넓으므로 가운데쯤에서 시작합니다.
 	const scroller = document.querySelector<HTMLElement>('.game-scroll');
