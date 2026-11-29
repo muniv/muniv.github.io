@@ -542,6 +542,96 @@ hr {
 	cursor: pointer;
 }
 
+/* 지도 위의 고양이와 게시판 */
+.town-object {
+	position: absolute;
+	transform: translate(-50%, -100%);
+	display: block;
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+.town-object img {
+	display: block;
+	width: 100%;
+	height: auto;
+	filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.22));
+}
+
+.board {
+	width: 4.6%;
+}
+
+.cat {
+	width: 3.1%;
+	z-index: 4;
+}
+
+.town-object:hover img,
+.town-object:focus-visible img {
+	filter: drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff)
+		drop-shadow(0 -2px 0 #fff);
+}
+
+.cat .cat-happy,
+.cat.petted .cat-sleep {
+	display: none;
+}
+
+.cat.petted .cat-happy {
+	display: block;
+	animation: purr 0.3s steps(2) infinite;
+	transform-origin: 50% 100%;
+}
+
+@keyframes purr {
+	50% {
+		transform: scale(1.06, 0.94);
+	}
+}
+
+.mini-bubble {
+	position: absolute;
+	left: 50%;
+	bottom: calc(100% + 8px);
+	transform: translateX(-50%);
+	font-size: clamp(0.6rem, 0.8vw, 0.75rem);
+	line-height: 1.4;
+	color: var(--hud-ink);
+	background: #fffdf7;
+	box-shadow: var(--hud-border);
+	padding: 1px 8px;
+	white-space: nowrap;
+}
+
+.heart {
+	position: absolute;
+	left: 50%;
+	top: 0;
+	font-size: 1rem;
+	color: #f0506e;
+	text-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+	pointer-events: none;
+	animation: float-up 1.3s steps(8) forwards;
+}
+
+@keyframes float-up {
+	from {
+		opacity: 1;
+		transform: translate(calc(-50% + var(--dx)), 0);
+	}
+
+	to {
+		opacity: 0;
+		transform: translate(calc(-50% + var(--dx)), -46px);
+	}
+}
+
 /* 게임 화면 위의 버튼들 */
 .hud {
 	position: absolute;

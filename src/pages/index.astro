@@ -2,7 +2,7 @@
 import PostList from '../components/PostList.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 import TalkList from '../components/TalkList.astro';
-import { CATEGORIES, SITE } from '../consts';
+import { CATEGORIES, SITE, TOWN } from '../consts';
 import Base from '../layouts/Base.astro';
 import { getCategory, getPosts, getProjects, getSeries, getTalks } from '../lib/content';
 
@@ -62,6 +62,28 @@ const houses = CATEGORIES.map((c) => ({
 						</a>
 					))
 				}
+				<a
+					class="town-object board"
+					href="/guestbook/"
+					style={`left:${TOWN.board[0]}%;top:${TOWN.board[1]}%`}
+					data-door-x={TOWN.board[0] - 3}
+					data-door-y={TOWN.board[1] + 1}
+					aria-label="마을 게시판: 방명록 남기기"
+				>
+					<span class="mini-bubble">방명록</span>
+					<img src="/images/board.webp" alt="" width="200" height="200" />
+				</a>
+				<button
+					class="town-object cat"
+					type="button"
+					style={`left:${TOWN.cat[0]}%;top:${TOWN.cat[1]}%`}
+					data-cat
+					aria-label="고양이 쓰다듬기"
+				>
+					<span class="mini-bubble" data-cat-bubble hidden></span>
+					<img class="cat-sleep" src="/images/cat-sleep.webp" alt="" width="160" height="160" />
+					<img class="cat-happy" src="/images/cat-happy.webp" alt="" width="160" height="160" />
+				</button>
 				<img
 					class="player"
 					src={SITE.avatar}
@@ -241,8 +263,48 @@ const houses = CATEGORIES.map((c) => ({
 				}, duration);
 			});
 
+		const CAT_LINES = ['야옹~', '골골골…', '냐아', '더 쓰다듬어 줘', '(꾹꾹이 중)', '냥!'];
+		let petTimer = 0;
+		const petCat = (cat: HTMLElement) => {
+			const bubble = cat.querySelector<HTMLElement>('[data-cat-bubble]');
+			let count = 0;
+			try {
+				count = Number(localStorage.getItem('cat-pets') ?? 0) + 1;
+				localStorage.setItem('cat-pets', String(count));
+			} catch {}
+			if (bubble) {
+				const line = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
+				bubble.textContent = count > 1 ? `${line} (${count}번째)` : line;
+				bubble.hidden = false;
+			}
+			for (let i = 0; i < 3; i++) {
+				const heart = document.createElement('span');
+				heart.className = 'heart';
+				heart.textContent = '♥';
+				heart.style.setProperty('--dx', `${(i - 1) * 14}px`);
+				heart.style.animationDelay = `${i * 0.18}s`;
+				cat.appendChild(heart);
+				setTimeout(() => heart.remove(), 1600);
+			}
+			cat.classList.add('petted');
+			clearTimeout(petTimer);
+			petTimer = window.setTimeout(() => {
+				cat.classList.remove('petted');
+				if (bubble) bubble.hidden = true;
+			}, 2200);
+		};
+
 		map.addEventListener('click', (event) => {
-			const marker = (event.target as HTMLElement).closest<HTMLAnchorElement>('.marker');
+			const cat = (event.target as HTMLElement).closest<HTMLElement>('[data-cat]');
+			if (cat) {
+				// 고양이 옆으로 걸어가서 쓰다듬습니다.
+				walkTo(parseFloat(cat.style.left) + 4.4, parseFloat(cat.style.top) + 1).then(() => {
+					player.style.scale = '1 1'; // 고양이 쪽을 봅니다.
+					petCat(cat);
+				});
+				return;
+			}
+			const marker = (event.target as HTMLElement).closest<HTMLAnchorElement>('.marker, .board');
 			if (marker) {
 				// 새 탭으로 열기 등은 브라우저 기본 동작에 맡깁니다.
 				if (reduceMotion || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

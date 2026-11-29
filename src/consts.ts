@@ -40,13 +40,20 @@ export const NAV = [
 	{ href: '/about/', label: '소개' },
 ];
 
-// 댓글(giscus). https://giscus.app/ko 에서 저장소를 입력하면 나오는 값을 채웁니다.
-// repoId가 비어 있으면 댓글 영역을 표시하지 않습니다.
+// 댓글과 방명록(giscus). 댓글은 이 저장소의 GitHub Discussions에 저장됩니다.
+// https://github.com/apps/giscus 에서 저장소에 giscus 앱을 설치한 뒤 enabled를 true로 바꿉니다.
 export const GISCUS = {
-	repo: '',
-	repoId: '',
+	enabled: false,
+	repo: 'muniv/muniv.github.io',
+	repoId: 'MDEwOlJlcG9zaXRvcnkzOTY4MzkyNDg=',
 	category: 'Announcements',
-	categoryId: '',
+	categoryId: 'DIC_kwDOF6dJUM4DMOgh',
+};
+
+// 마을 그림 위에 놓인 고양이와 게시판의 위치(가로 %, 세로 %)
+export const TOWN = {
+	cat: [33.5, 63],
+	board: [77.5, 71],
 };
 
 // 뉴스레터. 이메일 구독 서비스(Buttondown 등)의 폼 주소를 넣으면 구독 폼이 표시됩니다.
