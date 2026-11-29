@@ -21,18 +21,18 @@
 }
 
 :root {
-	--bg: #f8ecd2;
-	--dot: #ecd9b4;
-	--bg-soft: #f1dfbd;
-	--panel: #fffaf0;
-	--text: #3b2a20;
-	--text-soft: #7a6250;
-	--line: #4a3023;
-	--shade: #d2b98f;
-	--border: #dcc49c;
-	--accent: #c8553d;
-	--accent-soft: #f9dccb;
-	--green: #7fa650;
+	--bg: #fff5d9;
+	--dot: #ffe3a6;
+	--bg-soft: #ffeebf;
+	--panel: #fffdf7;
+	--text: #40291f;
+	--text-soft: #8a6a55;
+	--line: #5a3524;
+	--shade: #f3c887;
+	--border: #f3d79f;
+	--accent: #f2583a;
+	--accent-soft: #ffe1d6;
+	--green: #4fa646;
 	--font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
 		'Noto Sans KR', 'Malgun Gothic', sans-serif;
 	--font-pixel: 'Galmuri11', 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
@@ -141,11 +141,6 @@ img {
 	height: auto;
 }
 
-.pixel-icon {
-	display: block;
-	flex: none;
-}
-
 .with-icon {
 	display: flex;
 	align-items: center;
@@ -167,7 +162,7 @@ hr {
 	font-size: 0.8rem;
 	color: #fff6e0;
 	/* 기와지붕 줄무늬 */
-	background: repeating-linear-gradient(90deg, #c8553d 0 14px, #b5482f 14px 16px);
+	background: repeating-linear-gradient(90deg, #ff7a59 0 14px, #f0623f 14px 16px);
 	border-bottom: 3px solid var(--line);
 }
 
@@ -321,7 +316,7 @@ hr {
 	font-family: var(--font-pixel);
 	font-size: 0.68rem;
 	color: var(--text);
-	background: #f2b84b;
+	background: #ffd24d;
 	border: 2px solid var(--line);
 	padding: 0 6px;
 	margin-left: 8px;
@@ -358,19 +353,24 @@ hr {
 	text-decoration: none;
 }
 
-/* 첫 화면: 캐릭터와 말풍선 */
+/* 첫 화면: 방 그림, 캐릭터와 말풍선 */
+.hero-room {
+	display: block;
+	width: min(100%, 520px);
+	margin: -8px auto 8px;
+}
+
 .hero {
 	display: flex;
 	align-items: flex-end;
-	gap: 26px;
-	padding: 10px 0 6px;
+	gap: 24px;
+	padding: 0 0 6px;
 }
 
 .hero img {
-	width: 112px;
-	height: 112px;
+	width: 120px;
+	height: 120px;
 	flex: none;
-	image-rendering: pixelated;
 }
 
 .bubble {
@@ -419,28 +419,28 @@ hr {
 }
 
 .houses li {
-	--roof: #c8553d;
-	--roof-dark: #a8432c;
+	--roof: #ff7a59;
+	--roof-dark: #e85f3f;
 }
 
 .houses li:nth-child(5n + 2) {
-	--roof: #5477ad;
-	--roof-dark: #40608f;
+	--roof: #5aa9f0;
+	--roof-dark: #3f8ed6;
 }
 
 .houses li:nth-child(5n + 3) {
-	--roof: #7fa650;
-	--roof-dark: #668a3c;
+	--roof: #6cc56a;
+	--roof-dark: #52aa50;
 }
 
 .houses li:nth-child(5n + 4) {
-	--roof: #d99a2b;
-	--roof-dark: #b87f1c;
+	--roof: #ffc23d;
+	--roof-dark: #eca51f;
 }
 
 .houses li:nth-child(5n + 5) {
-	--roof: #9a6aa8;
-	--roof-dark: #7d528a;
+	--roof: #b58cf0;
+	--roof-dark: #9a6fdb;
 }
 
 .houses a {
@@ -470,11 +470,17 @@ hr {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 4px;
+	gap: 2px;
 	background: var(--panel);
 	box-shadow: var(--px-border), var(--px-depth);
 	margin: 3px 3px 10px;
-	padding: 16px 6px 14px;
+	padding: 10px 6px 14px;
+}
+
+.houses img {
+	width: 100%;
+	max-width: 104px;
+	height: auto;
 }
 
 .houses .label {
@@ -861,8 +867,8 @@ article {
 .subscribe-form button {
 	font-family: var(--font-pixel);
 	font-size: 0.95rem;
-	color: #fff6e0;
-	background: #c8553d;
+	color: #fff;
+	background: #f2583a;
 	border: 3px solid var(--line);
 	border-radius: 0;
 	padding: 8px 18px;
@@ -884,8 +890,8 @@ article {
 	}
 
 	.hero img {
-		width: 72px;
-		height: 72px;
+		width: 80px;
+		height: 80px;
 	}
 
 	.bubble {

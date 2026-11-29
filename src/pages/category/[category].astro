@@ -1,6 +1,5 @@
 ---
 import CategoryChips from '../../components/CategoryChips.astro';
-import PixelIcon from '../../components/PixelIcon.astro';
 import PostList from '../../components/PostList.astro';
 import { CATEGORIES } from '../../consts';
 import Base from '../../layouts/Base.astro';
@@ -23,7 +22,7 @@ const { category, posts } = Astro.props;
 ---
 
 <Base title={category.label} description={category.description}>
-	<h1 class="with-icon"><PixelIcon name={category.slug} size={40} />{category.label}</h1>
+	<h1 class="with-icon"><img src={`/images/${category.slug}.webp`} alt="" width="72" height="72" />{category.label}</h1>
 	<p class="page-intro">{category.description} · 글 {posts.length}편</p>
 	<CategoryChips current={category.slug} />
 	{posts.length === 0 ? <p class="empty">아직 발행한 글이 없습니다.</p> : <PostList posts={posts} showCategory={false} />}

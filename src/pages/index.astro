@@ -1,5 +1,4 @@
 ---
-import PixelIcon from '../components/PixelIcon.astro';
 import PostList from '../components/PostList.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 import TalkList from '../components/TalkList.astro';
@@ -22,8 +21,13 @@ const houses = CATEGORIES.map((c) => ({
 ---
 
 <Base>
+	{
+		SITE.heroImage && (
+			<img class="hero-room" src={SITE.heroImage} alt="책상과 책장, 화분이 있는 작은 공부방 그림" width="1000" height="672" />
+		)
+	}
 	<section class="hero">
-		{SITE.avatar && <img src={SITE.avatar} alt="" width="112" height="112" />}
+		{SITE.avatar && <img src={SITE.avatar} alt="" width="120" height="120" />}
 		<div class="bubble">
 			<h1>{SITE.author}</h1>
 			<p>{SITE.bio}</p>
@@ -37,7 +41,7 @@ const houses = CATEGORIES.map((c) => ({
 					<a href={`/category/${h.slug}/`}>
 						<span class="roof" />
 						<span class="wall">
-							<PixelIcon name={h.slug} size={48} />
+							<img src={`/images/${h.slug}.webp`} alt="" width="104" height="104" loading="lazy" />
 							<span class="label">{h.label}</span>
 							<span class="count">글 {h.count}편</span>
 						</span>
