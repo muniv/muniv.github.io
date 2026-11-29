@@ -176,6 +176,12 @@ hr {
 	z-index: 10;
 }
 
+/* 머리글과 바닥글은 본문보다 넓게, 첫 화면의 방 카드 줄과 같은 폭으로 맞춥니다. */
+.site-header .wrap,
+.site-footer .wrap {
+	max-width: 1220px;
+}
+
 .site-header .wrap {
 	display: flex;
 	align-items: center;
