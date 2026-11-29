@@ -1,0 +1,37 @@
+---
+import { PALETTE, PIXELS, type PixelName } from '../lib/pixels';
+
+interface Props {
+	name: PixelName;
+	size?: number;
+}
+
+const { name, size = 48 } = Astro.props;
+const rows = PIXELS[name];
+const width = rows[0].length;
+
+// 같은 색이 가로로 이어지면 사각형 하나로 합칩니다.
+const rects: { x: number; y: number; w: number; fill: string }[] = [];
+rows.forEach((row, y) => {
+	let x = 0;
+	while (x < row.length) {
+		const ch = row[x];
+		let end = x + 1;
+		while (end < row.length && row[end] === ch) end++;
+		if (ch !== '.') rects.push({ x, y, w: end - x, fill: PALETTE[ch] });
+		x = end;
+	}
+});
+---
+
+<svg
+	class="pixel-icon"
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox={`0 0 ${width} ${rows.length}`}
+	width={size}
+	height={size}
+	shape-rendering="crispEdges"
+	aria-hidden="true"
+>
+	{rects.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />)}
+</svg>

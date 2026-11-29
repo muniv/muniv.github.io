@@ -14,7 +14,7 @@ const { current } = Astro.props;
 		CATEGORIES.map((c) => (
 			<li>
 				<a href={`/category/${c.slug}/`} aria-current={current === c.slug ? 'page' : undefined}>
-					{c.emoji} {c.label}
+					{c.label}
 				</a>
 			</li>
 		))

@@ -43,7 +43,7 @@ const { Content } = await render(post);
 			<div class="meta">
 				{category && (
 					<a href={`/category/${category.slug}/`}>
-						{category.emoji} {category.label}
+						▪ {category.label}
 					</a>
 				)}
 				<time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>

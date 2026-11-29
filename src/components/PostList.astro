@@ -22,9 +22,7 @@ const { posts, numbered = false, showCategory = true } = Astro.props;
 					</span>
 					{post.data.description && <span class="post-desc">{post.data.description}</span>}
 					{showCategory && getCategory(post) && (
-						<span class="post-desc">
-							{getCategory(post)!.emoji} {getCategory(post)!.label}
-						</span>
+						<span class="post-cat">▪ {getCategory(post)!.label}</span>
 					)}
 				</a>
 				<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>

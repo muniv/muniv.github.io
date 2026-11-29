@@ -8,6 +8,7 @@ export const SITE = {
 	// 화면 맨 위 띠에 보이는 인사말
 	greeting: '안녕하세요, muniv의 블로그입니다 :)',
 	// 첫 화면의 캐릭터 그림. public 폴더에 내 그림을 넣고 파일 이름을 바꾸면 됩니다.
+	// 기본 캐릭터와 분류 아이콘의 픽셀 그림은 src/lib/pixels.ts 에 있습니다.
 	avatar: '/mascot.svg',
 	github: 'https://github.com/muniv',
 	email: '',
