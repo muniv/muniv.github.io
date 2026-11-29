@@ -354,13 +354,64 @@ hr {
 	text-decoration: none;
 }
 
-/* 첫 화면: 방 그림, 캐릭터와 말풍선 */
-.hero-room {
-	display: block;
-	width: min(100%, 520px);
-	margin: -8px auto 8px;
+/* 첫 화면: 화면 폭을 꽉 채우는 마을 그림 */
+.banner {
+	position: relative;
+	border-bottom: 3px solid var(--line);
+	background: #8fc75a;
+	overflow: hidden;
 }
 
+.banner img {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 640px;
+	aspect-ratio: 21 / 9;
+	object-fit: cover;
+	object-position: center 55%;
+}
+
+/* 건물 위에 놓인 링크. 누르면 그 갈래의 글 목록으로 갑니다. */
+.building {
+	position: absolute;
+	top: 6%;
+	bottom: 26%;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	text-decoration: none;
+}
+
+.building span {
+	font-family: var(--font-pixel);
+	font-size: clamp(0.62rem, 1.1vw, 0.9rem);
+	color: #40291f;
+	background: #fffdf7;
+	box-shadow:
+		-3px 0 0 0 #5a3524,
+		3px 0 0 0 #5a3524,
+		0 -3px 0 0 #5a3524,
+		0 3px 0 0 #5a3524;
+	padding: 1px 10px;
+	transform: translateY(50%);
+	transition: transform 0.12s steps(2);
+	white-space: nowrap;
+}
+
+.building:hover,
+.building:focus-visible {
+	background: rgb(255 255 255 / 0.18);
+	text-decoration: none;
+}
+
+.building:hover span,
+.building:focus-visible span {
+	background: #ffd24d;
+	transform: translateY(50%) translateY(-6px);
+}
+
+/* 첫 화면: 캐릭터와 말풍선 */
 .hero {
 	display: flex;
 	align-items: flex-end;
@@ -932,7 +983,8 @@ article {
 		scroll-behavior: auto;
 	}
 
-	.rooms a {
+	.rooms a,
+	.building span {
 		transition: none;
 	}
 }

@@ -7,24 +7,25 @@ export const SITE = {
 	bio: '배우고 만든 것을 기록합니다. 글, 프로젝트, 발표를 한곳에 모아 둡니다.',
 	// 화면 맨 위 띠에 보이는 인사말
 	greeting: '안녕하세요, muniv의 블로그입니다 :)',
-	// 캐릭터 그림과 첫 화면의 방 그림. public/images 폴더의 파일을 바꾸면 그림이 바뀝니다.
+	// 캐릭터 그림과 첫 화면 맨 위의 마을 그림. public/images 폴더의 파일을 바꾸면 그림이 바뀝니다.
 	// 분류 그림은 public/images/<분류 slug>.webp 입니다.
 	avatar: '/images/me.webp',
 	// 머리글의 작은 얼굴 그림
 	icon: '/images/me-face.webp',
-	heroImage: '/images/room.webp',
+	heroImage: '/images/town.webp',
 	github: 'https://github.com/muniv',
 	email: '',
 };
 
+// town은 첫 화면 마을 그림에서 그 갈래의 건물이 놓인 가로 범위(%)입니다. 그림을 바꾸면 같이 고칩니다.
 // 글의 다섯 갈래. src/content/blog 아래의 폴더 이름(folder)으로 분류가 정해집니다.
 // 예: src/content/blog/기술사/글.md → 주소 /blog/pe/글/
 export const CATEGORIES = [
-	{ slug: 'pe', folder: '기술사', label: '기술사', emoji: '📝', description: '기술사 시험을 준비하며 정리한 내용' },
-	{ slug: 'phd', folder: '박사연구', label: '박사 연구', emoji: '🔬', description: '박사 과정 연구 기록과 논문 읽기' },
-	{ slug: 'ax', folder: 'AX', label: 'AX', emoji: '🚀', description: 'AX(AI 전환)를 추진하며 배운 것' },
-	{ slug: 'learning', folder: '책과강의', label: '책·강의', emoji: '📚', description: '책과 강의에서 얻은 것' },
-	{ slug: 'study', folder: '스터디', label: '스터디', emoji: '👥', description: '진행하는 스터디 기록' },
+	{ slug: 'pe', town: [3, 24], folder: '기술사', label: '기술사', emoji: '📝', description: '기술사 시험을 준비하며 정리한 내용' },
+	{ slug: 'phd', town: [24.5, 41.5], folder: '박사연구', label: '박사 연구', emoji: '🔬', description: '박사 과정 연구 기록과 논문 읽기' },
+	{ slug: 'ax', town: [42, 61], folder: 'AX', label: 'AX', emoji: '🚀', description: 'AX(AI 전환)를 추진하며 배운 것' },
+	{ slug: 'learning', town: [61.5, 79], folder: '책과강의', label: '책·강의', emoji: '📚', description: '책과 강의에서 얻은 것' },
+	{ slug: 'study', town: [79.5, 98], folder: '스터디', label: '스터디', emoji: '👥', description: '진행하는 스터디 기록' },
 ] as const;
 
 export const NAV = [

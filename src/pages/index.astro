@@ -23,7 +23,25 @@ const houses = CATEGORIES.map((c) => ({
 <Base>
 	{
 		SITE.heroImage && (
-			<img class="hero-room" src={SITE.heroImage} alt="책상과 책장, 화분이 있는 작은 공부방 그림" width="1000" height="672" />
+			<div class="banner" slot="banner">
+				<img
+					src={SITE.heroImage}
+					alt="공부방, 연구소, AI 사무실, 서점, 스터디 카페 건물이 나란히 선 작은 마을 그림"
+					width="2200"
+					height="943"
+				/>
+				{
+					CATEGORIES.map((c) => (
+						<a
+							class="building"
+							href={`/category/${c.slug}/`}
+							style={`left:${c.town[0]}%;width:${c.town[1] - c.town[0]}%`}
+						>
+							<span>{c.label}</span>
+						</a>
+					))
+				}
+			</div>
 		)
 	}
 	<section class="hero">

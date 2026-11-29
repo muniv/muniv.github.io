@@ -21,6 +21,7 @@ const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 	</head>
 	<body>
 		<Header />
+		<slot name="banner" />
 		<main class="wrap">
 			<slot />
 		</main>
