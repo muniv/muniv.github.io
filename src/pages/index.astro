@@ -34,17 +34,15 @@ const houses = CATEGORIES.map((c) => ({
 		</div>
 	</section>
 
-	<ul class="houses">
+	<ul class="rooms">
 		{
 			houses.map((h) => (
 				<li>
 					<a href={`/category/${h.slug}/`}>
-						<span class="roof" />
-						<span class="wall">
-							<img src={`/images/${h.slug}.webp`} alt="" width="104" height="104" loading="lazy" />
-							<span class="label">{h.label}</span>
-							<span class="count">글 {h.count}편</span>
-						</span>
+						<img src={`/images/${h.slug}.webp`} alt="" width="320" height="320" loading="lazy" />
+						<span class="label">{h.label}</span>
+						<span class="desc">{h.description}</span>
+						<span class="count">글 {h.count}편</span>
 					</a>
 				</li>
 			))

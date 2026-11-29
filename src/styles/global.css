@@ -409,90 +409,86 @@ hr {
 	margin: 0;
 }
 
-/* 첫 화면: 다섯 갈래가 사는 집 */
-.houses {
+/* 첫 화면: 다섯 갈래의 방 */
+.rooms {
 	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-	gap: 16px;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 22px;
 	list-style: none;
 	padding: 0;
 	margin: 2.6em 0 0;
 }
 
-.houses li {
-	--roof: #ff7a59;
-	--roof-dark: #e85f3f;
+/* 윗줄 3칸, 아랫줄 2칸을 가운데에 놓습니다. */
+.rooms li {
+	grid-column: span 2;
+	--tint: #ffe3d8;
 }
 
-.houses li:nth-child(5n + 2) {
-	--roof: #5aa9f0;
-	--roof-dark: #3f8ed6;
+.rooms li:nth-child(4) {
+	grid-column: 2 / span 2;
 }
 
-.houses li:nth-child(5n + 3) {
-	--roof: #6cc56a;
-	--roof-dark: #52aa50;
+.rooms li:nth-child(2) {
+	--tint: #dcecff;
 }
 
-.houses li:nth-child(5n + 4) {
-	--roof: #ffc23d;
-	--roof-dark: #eca51f;
+.rooms li:nth-child(3) {
+	--tint: #dcf5dc;
 }
 
-.houses li:nth-child(5n + 5) {
-	--roof: #b58cf0;
-	--roof-dark: #9a6fdb;
+.rooms li:nth-child(4) {
+	--tint: #fff0c2;
 }
 
-.houses a {
-	display: block;
-	color: var(--text);
+.rooms li:nth-child(5) {
+	--tint: #eadfff;
+}
+
+.rooms a {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	height: calc(100% - 13px);
+	background: var(--tint);
+	box-shadow: var(--px-border), var(--px-depth);
+	margin: 3px 3px 10px;
+	padding: 14px 12px 16px;
+	color: #40291f;
 	font-family: var(--font-pixel);
 	text-align: center;
 	transition: transform 0.12s steps(2);
 }
 
-.houses a:hover {
+.rooms a:hover {
 	transform: translateY(-6px);
 	text-decoration: none;
 }
 
-.houses .roof {
-	display: block;
-	height: 30px;
-	margin: 0 -4px;
-	background: repeating-linear-gradient(90deg, var(--roof) 0 10px, var(--roof-dark) 10px 12px);
-	border: 3px solid var(--line);
-	border-bottom-width: 0;
-	clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
-}
-
-.houses .wall {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 2px;
-	background: var(--panel);
-	box-shadow: var(--px-border), var(--px-depth);
-	margin: 3px 3px 10px;
-	padding: 10px 6px 14px;
-}
-
-.houses img {
+.rooms img {
 	width: 100%;
-	max-width: 104px;
 	height: auto;
 }
 
-.houses .label {
-	font-weight: 700;
-	font-size: 0.95rem;
-	margin-top: 6px;
+.rooms .label {
+	font-family: var(--font-pixel-lg);
+	font-size: 1.15rem;
+	margin-top: 8px;
 }
 
-.houses .count {
+.rooms .desc {
+	font-family: var(--font-sans);
+	font-size: 0.82rem;
+	line-height: 1.5;
+	color: #7a5a48;
+	margin-top: 2px;
+}
+
+.rooms .count {
 	font-size: 0.75rem;
-	color: var(--text-soft);
+	color: #7a5a48;
+	margin-top: auto;
+	padding-top: 8px;
 }
 
 /* 분류 고르기 */
@@ -898,9 +894,18 @@ article {
 		padding: 14px 16px 16px;
 	}
 
-	.houses {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 12px;
+	.rooms {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 14px;
+	}
+
+	.rooms li,
+	.rooms li:nth-child(4) {
+		grid-column: auto;
+	}
+
+	.rooms .desc {
+		display: none;
 	}
 
 	.post-list li {
@@ -927,7 +932,7 @@ article {
 		scroll-behavior: auto;
 	}
 
-	.houses a {
+	.rooms a {
 		transition: none;
 	}
 }
