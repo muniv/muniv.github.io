@@ -835,24 +835,24 @@ hr {
 	margin-top: 0;
 }
 
-/* 첫 화면: 다섯 갈래의 방 */
+/* 첫 화면: 다섯 개의 방. 본문 폭보다 넓게 펼쳐 한 줄에 다섯 개를 놓습니다. */
+.rooms-wide {
+	--rooms-width: min(1180px, calc(100vw - 40px));
+	width: var(--rooms-width);
+	margin-left: calc((100% - var(--rooms-width)) / 2);
+}
+
 .rooms {
 	display: grid;
-	grid-template-columns: repeat(6, minmax(0, 1fr));
-	gap: 22px;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 18px;
 	list-style: none;
 	padding: 0;
 	margin: 0;
 }
 
-/* 윗줄 3칸, 아랫줄 2칸을 가운데에 놓습니다. */
 .rooms li {
-	grid-column: span 2;
 	--tint: #ffe3d8;
-}
-
-.rooms li:nth-child(4) {
-	grid-column: 2 / span 2;
 }
 
 .rooms li:nth-child(2) {
@@ -869,6 +869,21 @@ hr {
 
 .rooms li:nth-child(5) {
 	--tint: #eadfff;
+}
+
+/* 중간 폭 화면에서는 윗줄 3칸, 아랫줄 2칸을 가운데에 놓습니다. */
+@media (max-width: 980px) {
+	.rooms {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	.rooms li {
+		grid-column: span 2;
+	}
+
+	.rooms li:nth-child(4) {
+		grid-column: 2 / span 2;
+	}
 }
 
 .rooms a {
