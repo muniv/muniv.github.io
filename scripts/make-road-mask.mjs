@@ -33,6 +33,20 @@ for (let i = 0; i < W * H; i++) {
 	const whitePaint = r > 222 && g > 214 && b > 200 && Math.max(r, g, b) - Math.min(r, g, b) < 34;
 	road[i] = asphalt || whitePaint ? 1 : 0;
 }
+// 횡단보도는 줄무늬 색이 그늘과 시간대에 따라 달라 색만으로는 놓치기 쉬워서, 위치를 직접 지정합니다.
+// 그 둘레에서는 채도가 낮은 점(아스팔트, 흰 줄무늬)을 모두 길로 봅니다. 초록 나무나 붉은 지붕은 채도가 높아 제외됩니다.
+const CROSSWALKS = [[51, 46.6], [75, 36.5], [90.8, 59.6], [47.6, 84.9]];
+const CROSSWALK_RADIUS = 0.034 * W;
+for (const [cx, cy] of CROSSWALKS.map(([x, y]) => [(x / 100) * W, (y / 100) * H])) {
+	for (let y = Math.max(0, Math.floor(cy - CROSSWALK_RADIUS)); y <= Math.min(H - 1, cy + CROSSWALK_RADIUS); y++)
+		for (let x = Math.max(0, Math.floor(cx - CROSSWALK_RADIUS)); x <= Math.min(W - 1, cx + CROSSWALK_RADIUS); x++) {
+			const i = y * W + x;
+			if (!band[i] || Math.hypot(x - cx, y - cy) > CROSSWALK_RADIUS) continue;
+			const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2];
+			if (Math.max(r, g, b) - Math.min(r, g, b) < 46) road[i] = 1;
+		}
+}
+
 const morph = (src, radius, dilate) => {
 	const tmp = new Uint8Array(W * H), out = new Uint8Array(W * H);
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
